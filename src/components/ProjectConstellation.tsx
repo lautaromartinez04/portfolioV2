@@ -61,24 +61,36 @@ const BAYER = [
 const TECH_META: Record<string, TechMeta> = {
   // Web & Frontend
   "Tailwind CSS": { zone: "Web", nx: 0.22, ny: 0.14 },
+  Sass: { zone: "Web", nx: 0.14, ny: 0.20 },
   Bootstrap: { zone: "Web", nx: 0.12, ny: 0.34 },
   Vite: { zone: "Web", nx: 0.14, ny: 0.56 },
   TypeScript: { zone: "Web", nx: 0.30, ny: 0.26 },
+  JavaScript: { zone: "Web", nx: 0.24, ny: 0.36 },
   "Next.js": { zone: "Web", nx: 0.44, ny: 0.30, major: true },
   React: { zone: "Web", nx: 0.34, ny: 0.48, major: true },
+  "Framer Motion": { zone: "Web", nx: 0.22, ny: 0.72 },
+  i18next: { zone: "Web", nx: 0.42, ny: 0.78 },
+  "React Router": { zone: "Web", nx: 0.48, ny: 0.44 },
+  "React Draggable": { zone: "Web", nx: 0.16, ny: 0.74 },
+  SweetAlert2: { zone: "Web", nx: 0.46, ny: 0.16 },
 
   // Mobile & Desktop
   "React Native": { zone: "Mobile", nx: 0.28, ny: 0.68, major: true },
   Expo: { zone: "Mobile", nx: 0.16, ny: 0.84 },
   Firebase: { zone: "Mobile", nx: 0.36, ny: 0.88 },
-  Electron: { zone: "Desktop", nx: 0.32, ny: 0.74, major: true },
+  Electron: { zone: "Desktop", nx: 0.56, ny: 0.62, major: true },
+  "PDF-to-Printer": { zone: "Desktop", nx: 0.82, ny: 0.68 },
+  "Electron Updater": { zone: "Desktop", nx: 0.76, ny: 0.34 },
 
   // Backend Core
   Python: { zone: "Backend", nx: 0.64, ny: 0.34, major: true },
   FastAPI: { zone: "Backend", nx: 0.58, ny: 0.54, major: true },
+  PyMuPDF: { zone: "Backend", nx: 0.80, ny: 0.32 },
+  Pillow: { zone: "Backend", nx: 0.84, ny: 0.38 },
 
   // Infra & Workflow
   Docker: { zone: "Infra", nx: 0.74, ny: 0.14, major: true },
+  Coolify: { zone: "Infra", nx: 0.88, ny: 0.18 },
   "GitHub Actions": { zone: "Workflow", nx: 0.54, ny: 0.12 },
   Render: { zone: "Infra", nx: 0.76, ny: 0.16 },
 
@@ -87,10 +99,12 @@ const TECH_META: Record<string, TechMeta> = {
   WebSockets: { zone: "Realtime", nx: 0.86, ny: 0.48 },
   "Socket.io": { zone: "Realtime", nx: 0.84, ny: 0.52 },
   "JWT SSO": { zone: "Seguridad", nx: 0.52, ny: 0.26 },
+  JWT: { zone: "Seguridad", nx: 0.52, ny: 0.24 },
   "Google OAuth2": { zone: "Seguridad", nx: 0.84, ny: 0.40 },
   "Mercado Pago": { zone: "Pagos", nx: 0.88, ny: 0.62 },
 
   // Bases de datos
+  SQLAlchemy: { zone: "Datos", nx: 0.66, ny: 0.68 },
   SQLite: { zone: "Datos", nx: 0.46, ny: 0.88 },
   "SQL Server": { zone: "Datos", nx: 0.72, ny: 0.82 },
   MySQL: { zone: "Datos", nx: 0.72, ny: 0.84 },
@@ -101,9 +115,23 @@ const TECH_META: Record<string, TechMeta> = {
 const SEMANTIC_EDGES: readonly (readonly [string, string])[] = [
   ["Tailwind CSS", "React"],
   ["Tailwind CSS", "Next.js"],
+  ["Sass", "React"],
+  ["Sass", "Bootstrap"],
+  ["Sass", "SweetAlert2"],
   ["Bootstrap", "React"],
   ["Vite", "React"],
+  ["Framer Motion", "React"],
+  ["i18next", "React"],
+  ["React Router", "React"],
+  ["React Draggable", "React"],
+  ["SweetAlert2", "React"],
+  ["Electron", "PDF-to-Printer"],
+  ["Electron", "Electron Updater"],
+  ["Electron", "Vite"],
   ["TypeScript", "React"],
+  ["JavaScript", "React"],
+  ["JavaScript", "Electron"],
+  ["JavaScript", "Vite"],
   ["TypeScript", "Next.js"],
   ["TypeScript", "React Native"],
   ["React", "React Native"],
@@ -115,20 +143,36 @@ const SEMANTIC_EDGES: readonly (readonly [string, string])[] = [
   ["Next.js", "FastAPI"],
   ["React Native", "FastAPI"],
   ["Python", "FastAPI"],
+  ["Python", "PyMuPDF"],
+  ["FastAPI", "PyMuPDF"],
+  ["Python", "Pillow"],
+  ["FastAPI", "Pillow"],
+  ["Pillow", "SQL Server"],
   ["FastAPI", "WebSockets"],
   ["FastAPI", "Socket.io"],
   ["FastAPI", "Claude AI (Haiku)"],
   ["Python", "Claude AI (Haiku)"],
   ["FastAPI", "JWT SSO"],
   ["React", "JWT SSO"],
+  ["FastAPI", "JWT"],
+  ["React", "JWT"],
+  ["WebSockets", "JWT"],
+  ["JWT", "SQL Server"],
   ["FastAPI", "Google OAuth2"],
   ["FastAPI", "Mercado Pago"],
+  ["Python", "SQLAlchemy"],
+  ["FastAPI", "SQLAlchemy"],
+  ["SQLAlchemy", "MySQL"],
+  ["SQLAlchemy", "PostgreSQL"],
+  ["SQLAlchemy", "SQL Server"],
   ["FastAPI", "SQL Server"],
   ["FastAPI", "PostgreSQL"],
   ["FastAPI", "MySQL"],
   ["PostgreSQL", "Supabase"],
   ["Python", "Docker"],
+  ["Docker", "Coolify"],
   ["Docker", "SQL Server"],
+  ["Docker", "PostgreSQL"],
   ["Docker", "GitHub Actions"],
   ["Python", "Render"],
 ];
@@ -646,7 +690,11 @@ export function ProjectConstellation({
     return entry;
   });
 
-  const pickClosestStar = (clientX: number, clientY: number) => {
+  const pickClosestStar = (
+    clientX: number,
+    clientY: number,
+    isTouch = false
+  ) => {
     const svg = svgRef.current;
     if (!svg) return null;
     const rect = svg.getBoundingClientRect();
@@ -655,12 +703,13 @@ export function ProjectConstellation({
     setCursorSvg({ x, y });
 
     let closestId: string | null = null;
-    let closestDist = 56;
+    let closestDist = Infinity;
 
     for (const s of positioned) {
       if (s.u < 0.85) continue;
-      const dist = Math.hypot(s.x - x, s.y - y);
-      if (dist < closestDist) {
+      const maxHitRadius = isTouch ? 34 : Math.max(16, s.size * 3.5);
+      const dist = Math.hypot(s.cx - x, s.cy - y);
+      if (dist <= maxHitRadius && dist < closestDist) {
         closestDist = dist;
         closestId = s.id;
       }
@@ -671,11 +720,12 @@ export function ProjectConstellation({
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.pointerType === "touch") return;
-    setHoveredId(pickClosestStar(e.clientX, e.clientY));
+    setHoveredId(pickClosestStar(e.clientX, e.clientY, false));
   };
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    const hit = pickClosestStar(e.clientX, e.clientY);
+    const isTouch = e.pointerType === "touch";
+    const hit = pickClosestStar(e.clientX, e.clientY, isTouch);
     if (!hit) {
       setSelectedId(null);
       return;
@@ -690,54 +740,24 @@ export function ProjectConstellation({
 
   const activeId = hoveredId ?? selectedId;
   const activeStar = activeId ? nodesMap.get(activeId) ?? null : null;
-  const selectedBaseStar = selectedId ? starById.get(selectedId) ?? null : null;
-  const selectedStar = selectedId ? nodesMap.get(selectedId) ?? null : null;
+  const inspectedId = selectedId ?? hoveredId;
+  const inspectedStar = inspectedId ? starById.get(inspectedId) ?? null : null;
   const neighbors = activeId ? adj.get(activeId) ?? new Set<string>() : null;
-  const selectedNeighbors = selectedId
-    ? Array.from(adj.get(selectedId) ?? [])
+  const inspectedNeighbors = inspectedId
+    ? Array.from(adj.get(inspectedId) ?? [])
       .map((id) => starById.get(id))
       .filter((s): s is StarNode => Boolean(s))
     : [];
 
-  const selectedUsageText = selectedStar
-    ? stackUsage?.[selectedStar.label] ??
-    `Tecnología utilizada en la arquitectura (${selectedStar.zone}) de ${projectTitle}.`
+  const inspectedUsageText = inspectedStar
+    ? stackUsage?.[inspectedStar.label] ??
+    `Tecnología utilizada en la arquitectura (${inspectedStar.zone}) de ${projectTitle}.`
     : null;
 
-  // Posición inteligente del popover flotante (estilo carta astronómica HUD)
-  // conectado con línea guía directamente a la estrella cliqueada
-  const popoverPlacement = useMemo(() => {
-    if (!selectedBaseStar) return null;
-    const openRight = selectedBaseStar.x < W * 0.5;
-    const openBelow = selectedBaseStar.y < H * 0.52;
-
-    // Ancla en coordenadas del SVG para la línea guía
-    const rawAnchorX = openRight ? selectedBaseStar.x + 30 : selectedBaseStar.x - 30;
-    const rawAnchorY = openBelow ? selectedBaseStar.y + 26 : selectedBaseStar.y - 26;
-
-    const anchorX = openRight
-      ? Math.max(24, Math.min(rawAnchorX, W * 0.46))
-      : Math.min(W - 24, Math.max(rawAnchorX, W * 0.54));
-    const anchorY = openBelow
-      ? Math.max(24, Math.min(rawAnchorY, H * 0.52))
-      : Math.min(H - 24, Math.max(rawAnchorY, H * 0.48));
-
-    const style: React.CSSProperties = openRight
-      ? { left: `${round2((anchorX / W) * 100)}%` }
-      : { right: `${round2(((W - anchorX) / W) * 100)}%` };
-
-    if (openBelow) {
-      style.top = `${round2((anchorY / H) * 100)}%`;
-    } else {
-      style.bottom = `${round2(((H - anchorY) / H) * 100)}%`;
-    }
-
-    return { anchorX: round2(anchorX), anchorY: round2(anchorY), style };
-  }, [selectedBaseStar]);
+  const isPinned = selectedId !== null && inspectedId === selectedId;
 
   const haloId = `projHalo-${uid}`;
   const haloActiveId = `projHaloActive-${uid}`;
-  const cursorGlowId = `projCursorGlow-${uid}`;
 
   return (
     <div
@@ -748,41 +768,27 @@ export function ProjectConstellation({
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
+          data-constellation-zone="true"
+          data-star-locked={hoveredId ? "true" : "false"}
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerDown}
           onPointerLeave={handlePointerLeave}
-          className={`relative block h-auto w-full overflow-visible touch-manipulation ${hoveredId ? "cursor-pointer" : "cursor-crosshair"
-            }`}
+          className="constellation-cursor-zone relative block h-auto w-full overflow-visible touch-manipulation"
           role="img"
           aria-label={`Mapa estelar del stack de ${projectTitle}: ${stack.join(", ")}`}
         >
           <defs>
             <radialGradient id={haloId} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#dcecff" stopOpacity="0.92" />
-              <stop offset="38%" stopColor="#7eb2ff" stopOpacity="0.38" />
+              <stop offset="0%" stopColor="#dcecff" stopOpacity="0.54" />
+              <stop offset="40%" stopColor="#7eb2ff" stopOpacity="0.2" />
               <stop offset="100%" stopColor="#7eb2ff" stopOpacity="0" />
             </radialGradient>
             <radialGradient id={haloActiveId} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-              <stop offset="36%" stopColor="#9ec8ff" stopOpacity="0.78" />
-              <stop offset="100%" stopColor="#5b9cff" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id={cursorGlowId} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#a9ceff" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
+              <stop offset="38%" stopColor="#9ec8ff" stopOpacity="0.34" />
               <stop offset="100%" stopColor="#5b9cff" stopOpacity="0" />
             </radialGradient>
           </defs>
-
-          {/* Halo suave del cursor */}
-          {cursorSvg && (
-            <circle
-              cx={cursorSvg.x}
-              cy={cursorSvg.y}
-              r={54}
-              fill={`url(#${cursorGlowId})`}
-              className="pointer-events-none"
-            />
-          )}
 
           {/* Línea magnética del puntero a la estrella enfocada */}
           {cursorSvg && activeStar && (
@@ -876,29 +882,6 @@ export function ProjectConstellation({
             ) : null
           )}
 
-          {/* Línea guía astronómica desde la estrella seleccionada al popover (desktop) */}
-          {selectedStar && popoverPlacement && (
-            <g className="pointer-events-none hidden sm:inline">
-              <line
-                x1={selectedStar.cx}
-                y1={selectedStar.cy}
-                x2={popoverPlacement.anchorX}
-                y2={popoverPlacement.anchorY}
-                stroke="#c2dcff"
-                strokeWidth="0.9"
-                strokeOpacity="0.55"
-                strokeDasharray="2 3"
-              />
-              <circle
-                cx={popoverPlacement.anchorX}
-                cy={popoverPlacement.anchorY}
-                r={2.2}
-                fill="#dcecff"
-                opacity="0.85"
-              />
-            </g>
-          )}
-
           {/* Estrellas con llegada fugaz y zoom suave al pasar el mouse */}
           {positioned.map((star) => {
             if (!star.launched) return null;
@@ -930,28 +913,28 @@ export function ProjectConstellation({
             const haloR = round2(
               baseR *
               (isHovered || isSelected || isFlying
-                ? 5.6
+                ? 4.4
                 : star.major
-                  ? 4.2
-                  : 3.2)
+                  ? 3.4
+                  : 2.7)
             );
             const mainTip = round2(
               baseR *
               (isHovered || isSelected || isFlying
-                ? 3.35
+                ? 3.85
                 : star.major
-                  ? 2.65
-                  : 2.15)
+                  ? 3.2
+                  : 2.65)
             );
             const diagTip = round2(
               mainTip *
               (isHovered || isSelected || isFlying
-                ? 0.58
+                ? 0.56
                 : star.major
-                  ? 0.52
-                  : 0.46)
+                  ? 0.5
+                  : 0.44)
             );
-            const coreR = round2(baseR * 0.42);
+            const coreR = round2(baseR * 0.34);
             const ringR = round2(mainTip * 0.72);
 
             // Escala de zoom suave centrada en el núcleo de la estrella
@@ -1039,7 +1022,7 @@ export function ProjectConstellation({
 
                   {/* Rayos secundarios diagonales (45°) para silueta de estrella de 8 puntas */}
                   <path
-                    d={buildStarPath(diagTip, 0.18)}
+                    d={buildStarPath(diagTip, 0.14)}
                     transform="rotate(45)"
                     fill={
                       isHovered || isSelected || isFlying
@@ -1050,16 +1033,16 @@ export function ProjectConstellation({
                     }
                     opacity={
                       isHovered || isSelected || isFlying
-                        ? 0.85
+                        ? 0.9
                         : star.major
-                          ? 0.65
-                          : 0.48
+                          ? 0.72
+                          : 0.55
                     }
                   />
 
                   {/* Estrella principal de 4 puntas afinadas (✦) */}
                   <path
-                    d={buildStarPath(mainTip, 0.19)}
+                    d={buildStarPath(mainTip, 0.15)}
                     fill={
                       isHovered || isSelected || isFlying
                         ? "#ffffff"
@@ -1113,128 +1096,198 @@ export function ProjectConstellation({
             );
           })}
         </svg>
+      </div>
 
-        {/* Popover astronómico flotante junto a la estrella (desktop) */}
+      {/* Panel inferior limpio sin caja (altura fija, cero saltos) */}
+      <div
+        className="-mt-2 flex min-h-[124px] items-center px-1 sm:h-[124px]"
+        role="region"
+        aria-live="polite"
+        aria-label={`Detalle de tecnología de ${projectTitle}`}
+      >
         <AnimatePresence mode="wait">
-          {selectedStar && selectedUsageText && popoverPlacement && (
+          {inspectedStar && inspectedUsageText ? (
             <motion.div
-              key={selectedStar.id}
-              initial={{ opacity: 0, scale: 0.94, y: 4 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 2 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              onPointerEnter={() => setHoveredId(null)}
-              style={popoverPlacement.style}
-              className="pointer-events-auto absolute z-20 hidden w-[264px] rounded-xl border border-[var(--accent)]/35 bg-[#050919]/82 px-3.5 py-3 shadow-[0_14px_40px_-10px_rgba(70,136,255,0.42)] backdrop-blur-xl sm:block"
-              role="dialog"
-              aria-label={`Uso de ${selectedStar.label} en ${projectTitle}`}
+              key={inspectedStar.id}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -3 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="grid w-full items-center gap-4 sm:grid-cols-[156px_minmax(0,1fr)]"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-1.5 truncate font-mono text-xs">
-                  <span className="font-semibold text-[var(--accent-bright)]">
-                    {selectedStar.bayer} · {selectedStar.label}
-                  </span>
-                  <span className="text-[10px] text-[var(--accent)]/85">
-                    / {selectedStar.zone}
-                  </span>
+              {/* Izquierda: estrella iluminada dentro de la mira circular girada 45° (igual que el cursor) + título */}
+              <div className="flex items-center gap-3 sm:flex-col sm:items-center sm:gap-2 sm:border-r sm:border-[var(--line)] sm:pr-4 sm:text-center">
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+                  <svg
+                    width="56"
+                    height="56"
+                    viewBox="0 0 64 64"
+                    className="block overflow-visible"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <radialGradient
+                        id={`inspectGlow-${uid}`}
+                        cx="50%"
+                        cy="50%"
+                        r="50%"
+                      >
+                        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
+                        <stop offset="42%" stopColor="#8ec2ff" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="#5b9cff" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+
+                    {/* Halo detrás de la estrella */}
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="20"
+                      fill={`url(#inspectGlow-${uid})`}
+                    />
+
+                    {/* Mira circular girada 45° encuadrando la estrella igual que el puntero */}
+                    <g transform="translate(32 32)">
+                      <motion.g
+                        initial={{ rotate: 0, scale: 0.88 }}
+                        animate={{ rotate: 45, scale: 1 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <circle
+                          cx="0"
+                          cy="0"
+                          r="21.5"
+                          fill="none"
+                          stroke="#ffffff"
+                          strokeWidth="1.45"
+                          strokeOpacity={isPinned ? 0.96 : 0.88}
+                        />
+                        {[0, 90, 180, 270].map((deg) => (
+                          <path
+                            key={deg}
+                            d="M -1.15 -26.8 C -1.15 -28.1 1.15 -28.1 1.15 -26.8 L 0.6 -19.4 L 0 -9.2 L -0.6 -19.4 Z"
+                            transform={`rotate(${deg})`}
+                            fill="#ffffff"
+                            fillOpacity={isPinned ? 0.98 : 0.9}
+                          />
+                        ))}
+                      </motion.g>
+                    </g>
+
+                    {/* Estrella ✦ en el centro de la mira */}
+                    <g transform="translate(32 32)">
+                      <path
+                        d={buildStarPath(7.5, 0.14)}
+                        transform="rotate(45)"
+                        fill="#9ec8ff"
+                        opacity="0.88"
+                      />
+                      <path
+                        d={buildStarPath(12.5, 0.15)}
+                        fill="#ffffff"
+                      />
+                      <circle cx="0" cy="0" r="1.8" fill="#ffffff" />
+                    </g>
+                  </svg>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(null)}
-                  aria-label="Cerrar detalle"
-                  className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
+
+                <div className="min-w-0">
+                  <div className="truncate font-display text-base font-semibold tracking-tight text-white">
+                    {inspectedStar.label}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10.5px] uppercase tracking-wider text-[var(--accent)]">
+                    {inspectedStar.zone}
+                  </div>
+                </div>
               </div>
 
-              <p className="mt-2 text-[13px] leading-relaxed text-[var(--text)]/92">
-                {selectedUsageText}
-              </p>
-
-              {selectedNeighbors.length > 0 && (
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-[var(--line)] pt-2 font-mono text-[10.5px] text-[var(--muted)]">
-                  {selectedNeighbors.map((neighbor, idx) => (
-                    <span key={neighbor.id} className="inline-flex items-center gap-2">
-                      {idx > 0 && <span className="opacity-40">·</span>}
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(neighbor.id)}
-                        className="cursor-pointer text-[var(--accent-bright)]/85 transition-colors hover:text-white hover:underline"
-                      >
-                        {neighbor.label}
-                      </button>
-                    </span>
-                  ))}
+              {/* Derecha: descripción de uso y conexiones */}
+              <div className="min-w-0">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-[13px] leading-[1.58] text-[var(--text)]/90">
+                    {inspectedUsageText}
+                  </p>
+                  {isPinned && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(null)}
+                      aria-label="Soltar estrella fijada"
+                      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
-              )}
+
+                {inspectedNeighbors.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-[var(--muted)]">
+                    <span className="text-[10px] uppercase tracking-wider opacity-70">
+                      Conectada con:
+                    </span>
+                    {inspectedNeighbors.map((neighbor, idx) => (
+                      <span
+                        key={neighbor.id}
+                        className="inline-flex items-center gap-2"
+                      >
+                        {idx > 0 && <span className="opacity-35">·</span>}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(neighbor.id)}
+                          className="cursor-pointer text-[var(--accent-bright)]/85 transition-colors hover:text-white hover:underline"
+                        >
+                          {neighbor.label}
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="idle-prompt"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="flex w-full justify-center font-mono text-xs text-[var(--muted)]"
+            >
+              <div className="inline-flex max-w-md items-start gap-2.5 text-left leading-5">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 44 44"
+                  className="shrink-0 opacity-75"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="22"
+                    cy="22"
+                    r="14.5"
+                    fill="none"
+                    stroke="#7eb2ff"
+                    strokeWidth="1.5"
+                  />
+                  {[0, 90, 180, 270].map((deg) => (
+                    <path
+                      key={deg}
+                      d="M 21.1 3.6 C 21.1 2.5 22.9 2.5 22.9 3.6 L 22.4 9 L 22 15.6 L 21.6 9 Z"
+                      transform={`rotate(${deg} 22 22)`}
+                      fill="#7eb2ff"
+                    />
+                  ))}
+                </svg>
+                <span>
+                  Apuntá o hacé clic en una estrella para ver cómo se usa en{" "}
+                  <span className="text-[var(--accent-bright)]">
+                    {projectTitle}
+                  </span>
+                  .
+                </span>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
-
-      {/* Versión móvil ultraliviana (sin caja pesada, solo acento lateral luminoso) */}
-      <AnimatePresence mode="wait">
-        {selectedStar && selectedUsageText && (
-          <motion.div
-            key={`mob-${selectedStar.id}`}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18 }}
-            className="mt-2 border-l-2 border-[var(--accent)]/70 pl-3.5 sm:hidden"
-            role="region"
-            aria-live="polite"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold text-[var(--accent-bright)]">
-                {selectedStar.bayer} · {selectedStar.label}{" "}
-                <span className="font-normal text-[var(--accent)]/85">
-                  / {selectedStar.zone}
-                </span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                aria-label="Cerrar detalle"
-                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center text-[var(--muted)] hover:text-white"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text)]/90">
-              {selectedUsageText}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Pie astronómico limpio (sin duplicar la tarjeta) */}
-      <div className="mt-2 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-3 font-mono text-[11px] text-[var(--muted)]">
-        <span className="truncate">
-          {hoveredId && activeStar ? (
-            <>
-              <span className="text-[var(--accent-bright)]">
-                {activeStar.bayer} · {activeStar.label}
-              </span>{" "}
-              <span className="text-[var(--accent)]">[{activeStar.zone}]</span>
-              {" — clic para ver dónde se usó"}
-            </>
-          ) : selectedStar ? (
-            <>
-              <span className="text-[var(--accent)]">CONSTELACIÓN · STACK</span>
-              {" — clic en otra estrella o fuera para cerrar"}
-            </>
-          ) : (
-            <>
-              <span className="text-[var(--accent)]">CONSTELACIÓN · STACK</span>{" "}
-              — hacé clic en una estrella para ver dónde se usó
-            </>
-          )}
-        </span>
-        <span className="hidden shrink-0 text-[10px] tracking-widest uppercase opacity-75 sm:inline">
-          {selectedStar ? "ESC · cerrar" : `${stars.length} tecnologías`}
-        </span>
       </div>
     </div>
   );

@@ -38,14 +38,6 @@ export default async function ProjectPage({
   }
 
   const project = PROJECTS[index];
-  const prevProject = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length];
-  const nextProject = PROJECTS[(index + 1) % PROJECTS.length];
 
-  return (
-    <ProjectDetailView
-      project={project}
-      prevProject={prevProject}
-      nextProject={nextProject}
-    />
-  );
+  return <ProjectDetailView project={project} />;
 }

@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { SpaceBackground } from "@/components/SpaceBackground";
+import { CosmicCursor } from "@/components/CosmicCursor";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -45,6 +46,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen antialiased">
         <SpaceBackground />
+        <CosmicCursor />
         <Navbar />
         <div className="relative z-10">{children}</div>
         <Footer />

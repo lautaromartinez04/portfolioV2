@@ -26,10 +26,22 @@ export interface ProjectKPI {
 export interface ProjectLink {
   label: string;
   href: string;
-  kind: "live" | "demo" | "repo";
+  kind: "live" | "repo";
 }
 
 export type ProjectCategory = "Enterprise" | "SaaS" | "Desktop" | "Web";
+
+export interface ProjectHighlight {
+  title: string;
+  description: string;
+}
+
+export interface ProjectSecurityItem {
+  badge?: string;
+  prevents: string;
+  description: string;
+  mechanism: string;
+}
 
 export interface Project {
   slug: string;
@@ -51,6 +63,8 @@ export interface Project {
   features: ProjectFeature[];
   architectureSubtitle: string;
   architecture: ArchitectureCard[];
+  securityProtections?: ProjectSecurityItem[];
+  highlights?: ProjectHighlight[];
 }
 
 export interface Company {
@@ -208,89 +222,111 @@ export const COMPANIES: Company[] = [
     sector: "Industria láctea & logística",
     logo: "/images/empresas/DuyAmis.webp",
     description:
-      "Socio estratégico en trazabilidad de recolección láctea, análisis de calidad de laboratorio, catálogo digital y geolocalización de puntos de venta.",
-    projectSlugs: ["lactalog", "grupo-don-emilio-suite", "gestor-cvs"],
+      "Socio estratégico en el desarrollo de su catálogo lácteo interactivo multi-idioma, fichas nutricionales administrables, localizador GPS de puntos de venta y plataformas de gestión.",
+    projectSlugs: ["grupo-don-emilio-suite", "recibos-don-emilio", "gestor-cvs"],
   },
 ];
 
 export const PROJECTS: Project[] = [
   {
     slug: "recibos-don-emilio",
-    title: "Recibos Don Emilio",
-    subtitle: "Plataforma Enterprise de RRHH & Firma Electrónica",
+    title: "Recibos Grupo Don Emilio",
+    subtitle:
+      "Plataforma Enterprise de RRHH, Recibos Digitales y Firma Electrónica",
     category: "Enterprise",
     client: "Grupo Don Emilio",
     companyId: "donemilio",
     featured: true,
-    badge: "Ley N° 25.506 · Res. 346/2019",
+    badge: "Producción · Web + Android & iOS",
     summary:
-      "Distribución masiva de recibos de sueldo, corte automático de PDFs, firma electrónica con validez legal, Hardware Binding y gestión de tickets para 180 empleados.",
+      "Ecosistema multiempresa de Recursos Humanos (Web + App nativa Android/iOS) para distribución masiva y firma electrónica de recibos de sueldo, adelantos, dotación diaria y certificados médicos.",
     heroDescription:
-      "Plataforma corporativa Full Stack (Web + App Móvil + API REST + WebSockets) que automatiza la liquidación, envío y firma electrónica de recibos de sueldo con biometría nativa y vinculación única de dispositivo.",
+      "Plataforma productiva desarrollada para digitalizar la operación integral de RRHH y Contabilidad de todas las unidades de negocio del Grupo Don Emilio. Reemplaza el circuito en papel mediante segmentación automática de PDFs consolidados por CUIL/DNI/legajo, estampado de firma electrónica manuscrita con evidencia legal (Ley N° 25.506 / Res. MTEySS N° 346/2019), flujo de aprobación de solicitudes y adelantos de sueldo, tablero de dotación diaria en tiempo real y apps nativas publicadas en Google Play y App Store.",
     logo: "/images/recibos/icono.webp",
     coverImage: "/images/recibos/dashboard-v2.jpg",
     stack: [
-      "Python",
-      "FastAPI",
       "Next.js",
       "React Native",
       "Expo",
       "TypeScript",
+      "Tailwind CSS",
+      "Python",
+      "FastAPI",
       "SQL Server",
-      "Docker",
+      "PyMuPDF",
       "WebSockets",
       "Firebase",
+      "Docker",
     ],
     stackUsage: {
-      Python:
-        "Motor de parsing de PDFs con PyMuPDF que analiza cada liquidación por CUIL/DNI y fracciona los recibos individuales en milisegundos.",
-      FastAPI:
-        "API REST asíncrona que gestiona la distribución masiva de recibos, firma electrónica con auditoría SHA-256 (Ley 25.506) y el sistema de tickets.",
       "Next.js":
-        "Portal web administrativo de RRHH con dashboard de métricas en vivo, seguimiento de firmas, gestión de tickets y revocación remota de dispositivos.",
+        "Compila el portal web administrativo (RRHH, Contabilidad, Encargados y Empleados) como exportación estática con Turbopack y App Router, servida directamente desde el backend en un único despliegue.",
       "React Native":
-        "App móvil nativa utilizada por los 180 empleados para consultar recibos, firmar en lienzo táctil con biometría y cargar solicitudes de RRHH.",
+        "Impulsa la aplicación móvil nativa para Android e iOS donde los empleados consultan y firman recibos, envían solicitudes, adjuntan certificados médicos desde cámara o galería y reciben avisos en tiempo real.",
       Expo:
-        "Compilación nativa con Expo SDK 54, almacenamiento cifrado en SecureStore, Hardware Binding por dispositivo y publicación en Play Store.",
+        "Gestiona los módulos nativos de la app (biometría Face ID / Huella, almacenamiento cifrado en SecureStore, notificaciones push y selector de cámara/archivos) junto a config plugins propios para compatibilidad con iOS y Xcode 27.",
       TypeScript:
-        "Tipado estricto compartido entre el portal administrativo de RRHH y la aplicación móvil nativa para mayor seguridad en producción.",
+        "Aporta tipado estricto de modelos de dominio, sesiones, recibos, tickets y respuestas de API tanto en el portal web como en la aplicación móvil.",
+      "Tailwind CSS":
+        "Estiliza la interfaz oscura responsiva del portal web de gestión con tableros métricos, visores de comprobantes con zoom y paneles multiempresa.",
+      Python:
+        "Lenguaje base del servidor de negocio, el procesamiento binario de documentos PDF e imágenes (conversión HEIC de iPhone a JPEG al vuelo) y el motor de análisis financiero de recibos.",
+      FastAPI:
+        "Expone 112 endpoints REST y WebSocket organizados en 16 routers v1 con validación Pydantic, control de acceso por roles (RBAC), rate limiting anti fuerza bruta y headers de seguridad OWASP.",
       "SQL Server":
-        "Base de datos corporativa que persiste la nómina, recibos firmados, pistas de auditoría UTC y vinculación única de hardware.",
-      Docker:
-        "Contenedorización multi-stage para desplegar la API y los servicios de la plataforma de forma unificada y reproducible.",
+        "Base de datos relacional empresarial con 23 entidades bajo esquema rde (SQLAlchemy 2 + Alembic + ODBC), almacenando recibos firmados, certificados versionados, costos laborales y pistas de auditoría.",
+      PyMuPDF:
+        "Segmenta automáticamente lotes PDF consolidados detectando CUIL, DNI y legajo por página, extrae métricas financieras por coordenadas de bloques y estampa firmas manuscritas en tinta negra con sello de fecha y hora.",
       WebSockets:
-        "Actualización en tiempo real del estado de firma de la nómina, tickets entrantes y eventos de seguridad en el panel de RRHH.",
+        "Mantiene conexiones persistentes autenticadas por JWT con heartbeat para actualizar en vivo el panel de RRHH cuando se firman recibos, se cargan tickets o se suben certificados.",
       Firebase:
-        "Notificaciones push vía Firebase Cloud Messaging (FCM) para avisar a cada empleado al instante cuando tiene un nuevo recibo o respuesta de ticket.",
+        "Integra Firebase Admin SDK junto con Expo Push API para despachar notificaciones push nativas en Android e iOS ante nuevos recibos, cambios de estado de solicitudes y comunicados.",
+      Docker:
+        "Empaqueta el frontend compilado y el backend FastAPI con drivers oficiales de Microsoft ODBC en una imagen multi-stage reproducible, validada automáticamente en cada push con GitHub Actions.",
     },
-    links: [],
+    links: [
+      {
+        label: "Google Play",
+        href: "https://play.google.com/store/apps/details?id=com.grupodonemilio.recibos",
+        kind: "live",
+      },
+      {
+        label: "App Store",
+        href: "https://apps.apple.com/us/app/recibos-grupo-don-emilio/id6802696968",
+        kind: "live",
+      },
+    ],
     kpis: [
       {
-        value: "< 30s",
-        label: "Distribución masiva",
-        detail: "Antes demoraba de 5 a 7 días hábiles en formato físico",
+        value: "112",
+        label: "Endpoints API v1",
+        detail:
+          "16 módulos de servidor que atienden recibos, firma electrónica, adelantos, certificados, dotación, ausencias, costos y actualizaciones en vivo.",
       },
       {
-        value: "100%",
-        label: "Cero papel",
-        detail: "Digitalización total de la nómina de 180 empleados",
+        value: "3",
+        label: "Plataformas Activas",
+        detail:
+          "Portal Web adaptable y apps nativas publicadas en Google Play Store y Apple App Store conectadas al mismo servidor.",
       },
       {
-        value: "~15 hs/mes",
-        label: "Tiempo recuperado",
-        detail: "Eliminación de traslados y firmas presenciales en oficina",
+        value: "4",
+        label: "Perfiles Operativos",
+        detail:
+          "Vistas y permisos estrictamente separados según el puesto: RRHH/Admin, Contabilidad, Encargados de Sector/Empresa y Empleados.",
       },
       {
-        value: "SHA-256",
-        label: "Blindaje jurídico",
-        detail: "Hardware Binding, biometría nativa y pista de auditoría UTC",
+        value: "23",
+        label: "Entidades en SQL Server",
+        detail:
+          "Base de datos empresarial con auditoría legal de firmas (huella criptográfica SHA-256, IP y dispositivo), certificados versionados y trazabilidad completa.",
       },
     ],
     features: [
       {
-        title: "1. Visor de RRHH con Dashboard e Indicadores",
+        title: "1. Dashboard Ejecutivo y Costos Laborales",
         description:
-          "Panel administrativo centralizado para monitorear el estado de firma de recibos en tiempo real, visualizar métricas de la nómina y controlar las solicitudes entrantes.",
+          "Panel global de RRHH con tasas en tiempo real de visualización, firma y firmas registradas por empresa. Además extrae automáticamente sueldo bruto, neto, contribuciones y costo empleador mediante análisis posicional de los recibos PDF publicados, con desgloses por empresa, período y sector.",
         images: [
           {
             label: "Dashboard RRHH",
@@ -299,155 +335,237 @@ export const PROJECTS: Project[] = [
         ],
       },
       {
-        title: "2. Motor de Parsing y Corte Automático de PDFs",
+        title: "2. Carga Masiva y Firma Electrónica de Recibos",
         description:
-          "Recibe un único PDF consolidado del sistema de liquidación. El motor en Python con PyMuPDF analiza cada página por CUIL/DNI, fracciona los documentos y los asigna individualmente en milisegundos.",
+          "RRHH sube un único PDF con todos los recibos del mes y el sistema separa automáticamente cada hoja detectando CUIL, DNI o legajo, permitiendo asignar hojas sin reconocer y estampar la firma del empleador antes de publicar. Cada empleado firma conforme o disconforme trazando su firma en pantalla, sellada en el PDF con una huella digital única (SHA-256) que delata cualquier modificación posterior conforme a la Ley 25.506 / Res. 346/2019.",
         images: [
           {
-            label: "Divisor de PDFs",
+            label: "Divisor y Lotes PDF",
             src: "/images/recibos/divisorpdf.png",
           },
         ],
       },
       {
-        title: "3. App Móvil Nativa con Biometría & Hardware Binding",
+        title: "3. App Móvil del Empleado (Android & iOS)",
         description:
-          "Desarrollada en React Native con Expo SDK 54. Incorpora acceso con TouchID/FaceID, vinculación única de hardware y almacenamiento cifrado en bóveda nativa para firmar recibos con validez legal.",
+          "Aplicación nativa publicada en Google Play y App Store con acceso por huella o Face ID, vinculación a un único teléfono por empleado (con bloqueo remoto al instante si pierde el celular) y control obligatorio de versión mínima. Permite leer y firmar recibos en orden cronológico, configurar CBU/Alias, sacar foto a certificados médicos y gestionar solicitudes.",
+        isMobile: true,
+        images: [
+          { label: "Recibos", src: "/images/recibos/celular2.jpeg" },
+          { label: "Avisos", src: "/images/recibos/celular4.jpeg" },
+          { label: "Documentación", src: "/images/recibos/celular3.jpeg" },
+          { label: "Solicitudes", src: "/images/recibos/Celular1.jpeg" },
+          { label: "Nueva Solicitud", src: "/images/recibos/celular5.jpeg" },
+        ],
+      },
+      {
+        title: "4. Gestión de Solicitudes y Circuito de Adelantos de Sueldo",
+        description:
+          "Flujo integral para permisos, turnos médicos, indumentaria/EPP y adelantos de sueldo con validación de CBU/Alias, ventana configurable de días habilitados por mes (hora oficial de Argentina), monto mínimo y confirmación en palabras legibles. Conecta Empleados, Encargados de Sector (visto bueno operativo), RRHH (aprobación) y Contabilidad (ejecución, calculadora de pagos y exportación CSV).",
         images: [
           {
-            label: "Publicación en Play Store",
-            src: "/images/recibos/playstore.png",
+            label: "Solicitudes y Adelantos",
+            src: "/images/recibos/solicitudes-adelantos.jpg",
           },
         ],
       },
       {
-        title: "4. Sistema de Tickets y Gestión Móvil para Empleados",
+        title: "5. Tablero de Dotación Diaria, Ausentismo y Certificados Médicos",
         description:
-          "Reemplaza el protocolo presencial permitiendo solicitar turnos médicos, retiros anticipados, licencias de examen, uniformes/EPP y anticipos de sueldo con seguimiento en tiempo real.",
-        isMobile: true,
+          "Consolida en tiempo real quién está trabajando hoy por empresa y sector combinando ausencias, vacaciones, francos por cumpleaños según antigüedad, certificados de reposo y turnos médicos (descontando presentes al llegar la hora del turno con reincorporación en un clic). El módulo de certificados incluye visor con zoom, historial por versiones y convierte automáticamente las fotos de iPhone (formato HEIC) a JPG para verlas desde cualquier computadora.",
         images: [
-          { label: "Inicio", src: "/images/recibos/Celular1.jpeg" },
-          { label: "Recibos", src: "/images/recibos/celular2.jpeg" },
-          { label: "Firma", src: "/images/recibos/celular3.jpeg" },
-          { label: "Tickets", src: "/images/recibos/celular4.jpeg" },
-          { label: "Perfil", src: "/images/recibos/celular5.jpeg" },
+          {
+            label: "Ausencias y Novedades",
+            src: "/images/recibos/ausencias-novedades.jpg",
+          },
         ],
       },
     ],
     architectureSubtitle:
-      "Interacción entre API, portal administrativo, app nativa y base de datos corporativa para garantizar validez legal y baja latencia.",
+      "Un solo servidor centralizado que conecta el portal web, las apps móviles y la base de datos corporativa en tiempo real, blindado para resguardar datos sensibles de sueldos y personas.",
     architecture: [
       {
-        tag: "Backend",
-        title: "API Divisora de PDFs (FastAPI + PyMuPDF)",
+        tag: "Motor Central",
+        title: "Servidor API, Procesador PDF y Tiempo Real",
         description:
-          "Microservicio asíncrono en Python 3.11 que procesa lotes de liquidación, detecta CUIL/DNI y distribuye recibos firmables con auditoría criptográfica.",
+          "Centraliza toda la lógica de negocio en 112 funciones de servidor: divide lotes masivos de PDFs automáticamente por empleado, estampa firmas con validez legal, convierte fotos de iPhone (HEIC) a JPG al instante y actualiza los paneles en vivo sin recargar la página.",
       },
       {
-        tag: "Web Admin",
-        title: "Portal RRHH (Next.js + React + TypeScript)",
+        tag: "Portal Web",
+        title: "Panel Multi-Rol Ultrarrápido (Next.js)",
         description:
-          "Frontend administrativo de alto rendimiento con indicadores de firma, control de tickets y revocación remota de dispositivos en vivo.",
+          "Se compila como sitio estático liviano (sin necesidad de mantener un servidor web aparte) y entrega pantallas separadas para RRHH, Contabilidad, Encargados y Empleados que se actualizan solas apenas alguien firma o envía un pedido.",
       },
       {
-        tag: "Mobile",
-        title: "App Nativa (React Native + Expo SDK 54)",
+        tag: "App Móvil",
+        title: "Experiencia Nativa en Android e iOS",
         description:
-          "Experiencia móvil con biometría local, SecureStore cifrado, lienzo táctil de firma y notificaciones push vía Firebase FCM.",
+          "Publicada en Google Play y App Store con acceso biométrico (huella o Face ID), credenciales cifradas en el llavero seguro del teléfono, actualización obligatoria remota y bloqueo nativo contra conexiones inseguras.",
       },
       {
-        tag: "Seguridad & Infra",
-        title: "Hardware Binding, Docker Multi-Stage & SQL Server",
+        tag: "Base y Despliegue",
+        title: "SQL Server Empresarial y Contenedor Docker",
         description:
-          "Despliegue unificado en contenedores Docker sobre MS SQL Server, vinculando el Hardware ID del equipo con cada firma conforme a Ley 25.506.",
+          "Guarda las 23 tablas y recibos firmados en Microsoft SQL Server con consultas optimizadas para documentos pesados. Todo se empaqueta en un solo contenedor Docker (entorno aislado reproducible) verificado automáticamente en cada cambio.",
+      },
+    ],
+    securityProtections: [
+      {
+        badge: "Identidad",
+        prevents: "Robo de cuenta o suplantación desde otro celular",
+        description:
+          "Cada cuenta queda atada a un único teléfono físico con huella o Face ID. Si un empleado pierde o le roban el celular, RRHH bloquea ese dispositivo en un clic y cierra su sesión al instante.",
+        mechanism: "Biometría · X-Device-ID · Revocación remota",
+      },
+      {
+        badge: "Acceso",
+        prevents: "Intentos automáticos de adivinar contraseñas",
+        description:
+          "Si una persona o un bot prueba contraseñas repetidas veces para entrar a una cuenta, el sistema detecta el patrón y bloquea automáticamente los intentos por IP y por usuario.",
+        mechanism: "Rate Limiting anti fuerza bruta",
+      },
+      {
+        badge: "Archivos",
+        prevents: "Virus o archivos falsos disfrazados de certificados o PDFs",
+        description:
+          "No alcanza con renombrar un archivo malicioso a .pdf o .jpg: el servidor inspecciona su firma binaria real y limpia cualquier código oculto en gráficos antes de aceptarlo.",
+        mechanism: "Validación Magic Bytes · Sanitización Anti-XSS",
+      },
+      {
+        badge: "Red",
+        prevents: "Espionaje de sueldos en Wi-Fi públicos o redes intervenidas",
+        description:
+          "La app móvil rechaza conexiones sin cifrar o proxies intrusos (ataques de intermediario o MITM) y la web blinda las sesiones para que ningún script externo pueda robarlas.",
+        mechanism: "Anti-MITM · HTTPS/HSTS · Cookies HttpOnly",
+      },
+      {
+        badge: "Permisos",
+        prevents: "Accesos indebidos a recibos de otra empresa o sector",
+        description:
+          "El servidor impone muros estrictos según el puesto (RRHH, Contabilidad, Encargado y Empleado): nadie puede espiar información de otra razón social ni de otro empleado manipulando enlaces.",
+        mechanism: "Aislamiento RBAC · CORS estricto",
+      },
+      {
+        badge: "Validez legal",
+        prevents: "Alteraciones posteriores o desconocimiento de una firma",
+        description:
+          "Cada recibo firmado guarda una huella criptográfica única (SHA-256) junto a IP, fecha, hora y dispositivo (Ley 25.506). Si alguien modificara una sola letra después, el sistema detecta la alteración al instante.",
+        mechanism: "Hash SHA-256 · Auditoría legal",
+      },
+    ],
+    highlights: [
+      {
+        title: "Estampado y análisis posicional de PDFs en memoria",
+        description:
+          "El motor PDF (PyMuPDF) divide lotes por CUIL/DNI/legajo, busca el lugar exacto donde va la firma incluso si la hoja viene rotada, estampa el trazo en tinta negra transparente y calcula costos laborales leyendo los montos por su posición en la página.",
+      },
+      {
+        title: "Un único contenedor y plugins nativos a medida para iOS/Android",
+        description:
+          "El portal web y el servidor corren juntos dentro de un solo paquete Docker (menos mantenimiento y cero desincronización), mientras la app móvil suma ajustes nativos propios para compatibilidad con iOS y control remoto de versión mínima.",
+      },
+      {
+        title: "Base de datos veloz incluso guardando miles de PDFs y fotos de iPhone",
+        description:
+          "Los listados cargan sin traer el peso de los archivos PDF hasta que el usuario abre uno (evitando pantallas lentas), y las fotos HEIC sacadas con iPhone se convierten automáticamente a JPG para que cualquier navegador las abra sin fallas.",
       },
     ],
   },
   {
     slug: "grupo-don-emilio-suite",
     title: "Grupo Don Emilio — SuperApi & Web Suite",
-    subtitle: "Ecosistema Monorepo Corporativo (4 SPAs + Backend Unificado)",
+    subtitle: "Ecosistema Web Multi-Marca, API Central y Panel de Gestión (CMS)",
     category: "Enterprise",
     client: "Grupo Don Emilio",
     companyId: "donemilio",
     featured: true,
-    badge: "Producción · 4 Portales + Admin",
+    badge: "Producción · 4 Sitios + Panel Admin",
     summary:
-      "Plataforma monorepo que une un backend FastAPI sobre SQL Server multiesquema con 4 aplicaciones React en producción: Hub/Admin, Don Emilio, Duy Amis y Grupo Mharnes.",
+      "Plataforma web unificada que reúne 4 sitios web modernos (SPAs) y un único servidor sobre SQL Server. Centraliza el catálogo lácteo, sucursales, métricas ambientales, puntos de venta por GPS y un panel administrador con inicio de sesión único.",
     heroDescription:
-      "Arquitectura web corporativa unificada en producción bajo grupodonemilio.com. Un único contenedor Docker Multi-Stage sirve la API REST con caché en memoria, SSO con JWT y las 4 aplicaciones cliente del grupo.",
+      "El Grupo Don Emilio necesitaba unificar la presencia digital y la gestión diaria de sus tres marcas (autoservicio mayorista Don Emilio, lácteos Duy Amis y tambo sustentable Grupo Mharnes) sin mantener servidores ni paneles separados. Se construyó un único servidor central que atiende los 4 sitios web modernos (SPAs, aplicaciones rápidas que navegan sin recargar toda la página) y un panel de contenidos (CMS) conectado al inicio de sesión único del portal interno (SSO), con memoria rápida de carga (caché), imágenes guardadas dentro de la base de datos y publicación automática ante cada mejora.",
     logo: "/images/superapi/logo.webp",
     coverImage: "/images/superapi/1 pagina.png",
     stack: [
       "React",
-      "TypeScript",
-      "Tailwind CSS",
       "Vite",
+      "Tailwind CSS",
+      "Framer Motion",
+      "i18next",
       "Python",
       "FastAPI",
       "SQL Server",
+      "JWT SSO",
+      "Pillow",
       "Docker",
       "GitHub Actions",
-      "JWT SSO",
     ],
     stackUsage: {
       React:
-        "Construcción de las 4 SPAs en producción (Hub/Admin, Don Emilio, Duy Amis y Grupo Mharnes) con sus paneles autogestionables.",
-      TypeScript:
-        "Tipado estático para catálogos, horarios por sucursal, geolocalización de puntos de venta, moderación y bandeja centralizada de contactos.",
-      "Tailwind CSS":
-        "Sistema de diseño responsivo adaptado a la identidad visual de cada marca dentro del ecosistema corporativo.",
+        "Desarrolla las 4 SPAs independientes del ecosistema (React 19 en Hub/Admin, Don Emilio y Duy Amis; React 18 en Mharnes) con React Router DOM y Axios para el consumo de la API.",
       Vite:
-        "Build optimizado de los 4 frontends React que se embeben y sirven directamente desde el backend sin fricción de CORS.",
+        "Empaqueta los 4 frontends en builds optimizados (Vite 7/8) inyectando variables VITE_* durante la etapa Node del Dockerfile multi-stage para servirlos directamente desde FastAPI.",
+      "Tailwind CSS":
+        "Estiliza con Tailwind CSS v4 el Hub corporativo, el panel administrativo centralizado en modo oscuro, el sitio de Don Emilio y el catálogo interactivo tematizado de Duy Amis.",
+      "Framer Motion":
+        "Impulsa las transiciones de foco/zoom del Hub, menús desplegables del CMS, animaciones al scroll y filtros interactivos en Grupo Don Emilio, Don Emilio y Duy Amis.",
+      i18next:
+        "Provee internacionalización completa Español/Inglés (react-i18next) en los tres portales públicos de marca, incluyendo fichas nutricionales y mapa interactivo del tambo.",
       Python:
-        "Lenguaje base de la SuperApi (Python 3.11) con validación Pydantic v2, envío de correos SMTP TLS y aprovisionamiento JIT de usuarios.",
+        "Runtime 3.11 del backend, servicios de correo transaccional SMTP TLS, procesamiento de fotografías de visitantes y scripts de migración de datos.",
       FastAPI:
-        "Backend asíncrono con Uvicorn y caché en memoria (fastapi-cache2) que unifica la API REST y la entrega de las 4 SPAs.",
+        "Expone 44 endpoints REST en 9 routers con validación Pydantic v2 y caché in-memory (fastapi-cache2) con invalidación automática, además de servir las 4 SPAs compiladas.",
       "SQL Server":
-        "Persistencia multiesquema (wde, wda, wmh y cvs) mediante SQLAlchemy 2.0 y driver nativo msodbcsql17 con DDL autoverificado.",
-      Docker:
-        "Imagen multi-stage (Node 20 + Python 3.11) desplegada con Docker Compose y healthchecks en VPS para servir todo el monorepo.",
-      "GitHub Actions":
-        "Pipeline CI/CD que compila las 4 apps, construye la imagen Docker, la publica en GHCR y automatiza la actualización en producción.",
+        "Persiste 13 tablas vía SQLAlchemy 2.0 y pyodbc (msodbcsql17) aisladas en 4 esquemas dedicados (wda, wmh, wde y cvs), incluyendo el depósito binario de imágenes en wde.images_storage.",
       "JWT SSO":
-        "Autenticación corporativa unificada con tokens firmados (cookies, headers y query params) compartida entre todos los portales y el admin.",
+        "Protege el panel /admin y las operaciones de escritura validando tokens HS256 (PyJWT) emitidos por el portal corporativo vía cookie SSO, query param o Bearer header con sincronización Just-In-Time.",
+      Pillow:
+        "Procesa en el servidor las fotos subidas por visitantes en las reseñas de Mharnes, generando automáticamente miniaturas JPEG de 300 px (filtro Lanczos) almacenadas junto al original en SQL Server.",
+      Docker:
+        "Empaqueta las 4 SPAs y el backend Python con driver msodbcsql17 en una imagen multi-stage (node:20-alpine + python:3.11-slim), desplegada con Docker Compose, healthcheck /health y rotación de logs.",
+      "GitHub Actions":
+        "Compila y publica automáticamente imágenes versionadas (latest, SemVer y SHA) en GitHub Container Registry (GHCR) usando caché de build en cada push o release.",
     },
     links: [
-      { label: "Grupo Don Emilio", href: "https://grupodonemilio.com/", kind: "live" },
+      { label: "Hub Corporativo", href: "https://grupodonemilio.com/", kind: "live" },
       { label: "Don Emilio", href: "https://grupodonemilio.com/donemilio/", kind: "live" },
       { label: "Duy Amis", href: "https://grupodonemilio.com/duyamis/", kind: "live" },
       { label: "Grupo Mharnes", href: "https://grupodonemilio.com/mharnes/", kind: "live" },
     ],
     kpis: [
       {
-        value: "4 SPAs",
-        label: "Portales unificados",
-        detail: "Hub/Admin, Don Emilio, Duy Amis y Mharnes servidos desde un mismo núcleo",
+        value: "4 Webs",
+        label: "Portales Unificados",
+        detail:
+          "Hub corporativo con panel de administración y los 3 sitios de marca (Don Emilio, Duy Amis y Mharnes) servidos desde un solo contenedor.",
+      },
+      {
+        value: "44",
+        label: "Endpoints REST",
+        detail:
+          "9 módulos de servidor con memoria rápida (caché de 1 hora) que se limpia sola en el segundo en que alguien edita un dato.",
       },
       {
         value: "4 Esquemas",
-        label: "SQL Server aislado",
-        detail: "wde, wda, wmh y cvs con DDL autoverificado al iniciar",
+        label: "Base de Datos Aislada",
+        detail:
+          "13 tablas separadas en espacios independientes por marca (wda, wmh, wde y cvs) dentro de SQL Server para evitar cruces de datos.",
       },
       {
-        value: "SSO + JIT",
-        label: "Seguridad centralizada",
-        detail: "JWT compartido con aprovisionamiento automático de usuarios",
-      },
-      {
-        value: "CI/CD",
-        label: "Docker & GHCR",
-        detail: "Pipeline GitHub Actions multi-stage con despliegue hot-reload en VPS",
+        value: "Automático",
+        label: "Publicación Continua",
+        detail:
+          "Cada cambio compila las 4 webs y empaqueta el servidor en Docker automáticamente vía GitHub Actions listo para producción.",
       },
     ],
     features: [
       {
-        title: "1. Cuatro Portales Web Institucionales en Producción",
+        title: "1. Hub Corporativo & 4 Portales Web en Producción",
         description:
-          "Desarrollo e integración de las 4 presencias digitales del grupo: portal institucional Grupo Don Emilio, supermercados Don Emilio, catálogo comercial Duy Amis y portal logístico Grupo Mharnes.",
+          "Portal de entrada en grupodonemilio.com con navegación interactiva de foco y zoom hacia las tres marcas del grupo (Don Emilio, Duy Amis y Grupo Mharnes), acoplado a un CMS centralizado en /admin bajo JWT SSO que administra aliados, contenido y operación sin duplicar infraestructura.",
         images: [
           {
-            label: "Grupo Don Emilio",
+            label: "Hub Corporativo",
             src: "/images/superapi/1 pagina.png",
             url: "https://grupodonemilio.com/",
           },
@@ -466,27 +584,16 @@ export const PROJECTS: Project[] = [
             src: "/images/superapi/1paginagm.png",
             url: "https://grupodonemilio.com/mharnes/",
           },
-        ],
-      },
-      {
-        title: "2. Gestión en Tiempo Real de Horarios (Don Emilio)",
-        description:
-          "Módulo administrativo que sincroniza los horarios de atención de cada sucursal directamente desde SQL Server hacia la web pública sin necesidad de redespliegues.",
-        images: [
           {
-            label: "Panel Admin Horarios",
-            src: "/images/superapi/2horariosdeadmin.png",
-          },
-          {
-            label: "Vista Pública",
-            src: "/images/superapi/2horariosde.png",
+            label: "Red de Aliados",
+            src: "/images/superapi/aliados.png",
           },
         ],
       },
       {
-        title: "3. Catálogo de Categorías y Productos (Duy Amis)",
+        title: "2. Catálogo Lácteo Tematizado & Ficha Nutricional (Duy Amis)",
         description:
-          "Control comercial completo para administrar categorías jerárquicas y fichas de productos del catálogo multi-idioma con respuesta acelerada mediante caché en memoria.",
+          "Catálogo interactivo ES/EN donde cada categoría aplica dinámicamente su propia paleta de colores, patrón de mantel Gingham y bordes de encaje generados en SVG desde SQL Server. Cada ficha muestra tabla nutricional, ingredientes y sello condicional Sin TACC, heredando datos de su categoría cuando el producto no los sobreescribe.",
         images: [
           {
             label: "Admin Categorías",
@@ -499,50 +606,58 @@ export const PROJECTS: Project[] = [
         ],
       },
       {
-        title: "4. Puntos de Venta & Geolocalización de Cercanía",
+        title: "3. Localizador GPS de Puntos de Venta (Duy Amis)",
         description:
-          "Detecta la ubicación del usuario en tiempo real y sugiere el punto de venta más cercano, con alta y edición de sucursales desde el panel central.",
+          "Buscador interactivo de comercios adheridos que toma la ubicación GPS del navegador y calcula la distancia real sobre el mapa (fórmula de Haversine) para detectar automáticamente la ciudad más cercana, ordenar locales por proximidad, mostrar años de trayectoria y abrir la ruta directa en Google Maps.",
         images: [
-          {
-            label: "Admin Sucursales",
-            src: "/images/superapi/4ventasdaadmin.png",
-          },
           {
             label: "Buscador de Cercanía",
             src: "/images/superapi/4ventasda.png",
           },
+          {
+            label: "Admin Puntos de Venta",
+            src: "/images/superapi/4ventasdaadmin.png",
+          },
         ],
       },
       {
-        title: "5. Métricas e Indicadores Operativos (Grupo Mharnes)",
+        title: "4. Portal Mayorista, Sucursales & Horarios en Vivo (Don Emilio)",
         description:
-          "Tablero dedicado para actualizar los indicadores cuantitativos de flota y operación publicados en el portal de Grupo Mharnes.",
+          "Sitio corporativo con video hero diferenciado para escritorio y móvil, propuesta B2B (Gift Card Corporativa), red de aliados e internacionalización ES/EN. Los horarios y sucursales se actualizan desde el CMS directamente hacia la web pública sin redespliegues, con invalidación inmediata del caché.",
+        images: [
+          {
+            label: "Panel Admin Horarios",
+            src: "/images/superapi/2horariosdeadmin.png",
+          },
+          {
+            label: "Vista Pública",
+            src: "/images/superapi/2horariosde.png",
+          },
+        ],
+      },
+      {
+        title: "5. Tambo Sustentable, Métricas Ambientales & Reseñas (Mharnes)",
+        description:
+          "Portal del tambo modelo robotizado con tablero animado de indicadores reales (energía solar en kWh, árboles plantados, visitantes y agua almacenada), mapa interactivo de 13 sectores y sistema de reseñas con carga múltiple de fotos, miniaturas automáticas de 300 px en Pillow, lightbox y moderación previa.",
         images: [
           {
             label: "Admin Estadísticas",
             src: "/images/superapi/5adminstatsgm.png",
           },
-        ],
-      },
-      {
-        title: "6. Moderación de Comentarios y Testimonios",
-        description:
-          "Flujo de aprobación previa antes de publicar testimonios en el sitio institucional, protegiendo la reputación de la marca.",
-        images: [
           {
             label: "Panel Moderación",
             src: "/images/superapi/6comentariosadmingm.png",
           },
           {
-            label: "Comentarios Publicados",
+            label: "Reseñas Publicadas",
             src: "/images/superapi/6comentariosmoderados.png",
           },
         ],
       },
       {
-        title: "7. Bandeja Centralizada de Contactos + WhatsApp",
+        title: "6. Bandeja Omnicanal de Contactos + WhatsApp",
         description:
-          "Unifica los formularios de contacto de todas las marcas en una sola bandeja con respuestas rápidas prearmadas que abren la API de WhatsApp directamente.",
+          "Centraliza en una sola bandeja los formularios de contacto de Don Emilio, Duy Amis y Mharnes con filtro por marca, notas internas, auditoría de quién resolvió cada consulta, alertas automáticas por correo SMTP TLS y plantillas rápidas que abren WhatsApp directo con el cliente.",
         images: [
           {
             label: "Bandeja Central",
@@ -553,12 +668,12 @@ export const PROJECTS: Project[] = [
             src: "/images/superapi/7contactoscenterauto.png",
           },
           {
-            label: "Contacto Duy Amis",
-            src: "/images/superapi/7contactoda.png",
-          },
-          {
             label: "Contacto Don Emilio",
             src: "/images/superapi/7contactode.png",
+          },
+          {
+            label: "Contacto Duy Amis",
+            src: "/images/superapi/7contactoda.png",
           },
           {
             label: "Contacto Mharnes",
@@ -568,690 +683,1202 @@ export const PROJECTS: Project[] = [
       },
     ],
     architectureSubtitle:
-      "Infraestructura monorepo con FastAPI, SQL Server multiesquema, SSO corporativo y entrega continua con Docker.",
+      "Un solo servidor en Docker que reúne la API, el panel de gestión y las 4 páginas web del grupo sobre SQL Server, evitando mantener servidores separados y asegurando velocidad y control total.",
     architecture: [
       {
-        tag: "Core API",
-        title: "FastAPI Async Engine & Servidor SPA",
+        tag: "Motor Central",
+        title: "API FastAPI y Entrega Unificada de las 4 Webs",
         description:
-          "Python 3.11 + Uvicorn con validación Pydantic v2, fastapi-cache2 in-memory y entrega directa de las 4 SPAs compiladas sin fricción de CORS.",
+          "Concentra 44 endpoints en 9 módulos con caché en memoria que acelera las visitas públicas y se limpia automáticamente en el segundo en que alguien edita un dato. Además sirve las 4 aplicaciones React compiladas directamente sin servidores intermedios.",
       },
       {
         tag: "Base de Datos",
-        title: "MS SQL Server Multi-Esquema",
+        title: "SQL Server Multi-Esquema y Depósito de Imágenes",
         description:
-          "SQLAlchemy 2.0 ORM y driver nativo msodbcsql17 con separación lógica en 4 esquemas (wde, wda, wmh y cvs).",
+          "Organiza 13 tablas separadas por empresa (wda, wmh, wde y cvs) que se inicializan solas al arrancar. Guarda las imágenes subidas en formato binario dentro de la base junto a miniaturas de 300 px hechas con Pillow y caché inmutable de 1 año.",
       },
       {
-        tag: "Seguridad",
-        title: "SSO JWT, API Keys & Sincronización JIT",
+        tag: "Acceso y Control",
+        title: "Inicio de Sesión Único (SSO) y Auditoría Operativa",
         description:
-          "Tokens JWT firmados con extracción jerárquica (cookies, headers y query params) y aprovisionamiento Just-In-Time de usuarios.",
+          "El panel /admin reutiliza la sesión del portal interno corporativo mediante tokens JWT firmados sin obligar a manejar otra contraseña, sincroniza usuarios al instante y registra quién resolvió cada contacto o aprobó cada reseña.",
       },
       {
-        tag: "DevOps",
-        title: "GitHub Actions, Docker Multi-Stage & SMTP",
+        tag: "Despliegue",
+        title: "Docker Multi-Stage, CI/CD en GHCR y Alertas SMTP",
         description:
-          "Build en dos etapas (Node 20 + Python 3.11), publicación automática en GHCR, Docker Compose con healthchecks y correos SMTP TLS.",
+          "GitHub Actions compila las 4 webs en Node y las empaqueta sobre Python + driver SQL Server en una imagen versionada. En producción corre con monitoreo /health, rotación de logs y envío automático de avisos por correo cifrado SMTP TLS.",
+      },
+    ],
+    securityProtections: [
+      {
+        badge: "Acceso",
+        prevents: "Accesos no autorizados al panel de administración o cambios indebidos",
+        description:
+          "Solo el personal validado desde el portal interno del grupo puede entrar a /admin o modificar horarios, productos y métricas. El sistema reutiliza ese inicio de sesión único (SSO) sin obligar a recordar otra contraseña.",
+        mechanism: "JWT SSO (HS256) · Sincronización JIT",
+      },
+      {
+        badge: "Anti-Spam",
+        prevents: "Bots, spam y envíos malformados en formularios o consultas públicas",
+        description:
+          "Los formularios y consultas públicas exigen clave de aplicación y validan automáticamente cada campo antes de tocar la base de datos, frenando envíos automatizados o datos rotos.",
+        mechanism: "Cabecera X-API-Key · Validación Pydantic v2",
+      },
+      {
+        badge: "Reputación",
+        prevents: "Publicación de comentarios ofensivos o spam en los sitios de marca",
+        description:
+          "Ninguna reseña ni fotografía cargada por visitantes aparece directamente en el sitio de Mharnes sin aprobación previa del equipo, y cada consulta en la bandeja registra qué persona la atendió.",
+        mechanism: "Moderación previa · Auditoría resolved_by",
+      },
+      {
+        badge: "Resguardo",
+        prevents: "Cruce de datos entre marcas o pérdida de imágenes al actualizar el servidor",
+        description:
+          "Cada unidad de negocio vive en su propio espacio separado de SQL Server (wde, wda, wmh, cvs) y todas las fotos se guardan dentro de la base de datos en vez de carpetas temporales que pueden borrarse.",
+        mechanism: "4 Esquemas aislados · Imágenes en BD (BLOB)",
+      },
+      {
+        badge: "Velocidad",
+        prevents: "Sitios lentos o mostrar horarios y catálogos desactualizados",
+        description:
+          "Las páginas cargan rapidísimo desde memoria temporal (caché de 1 hora), pero en el instante en que alguien edita un horario o producto en el panel, el caché viejo se borra solo y el cambio sale en vivo.",
+        mechanism: "Caché en memoria · Invalidación automática",
+      },
+      {
+        badge: "Estabilidad",
+        prevents: "Caídas o despliegues rotos al publicar mejoras en cualquiera de las 4 webs",
+        description:
+          "Cada mejora se compila y empaqueta automáticamente en un contenedor Docker versionado y reproducible, vigilado en producción con chequeos de salud constantes y rotación de registros.",
+        mechanism: "Docker Multi-Stage · CI/CD GHCR · /health",
+      },
+    ],
+    highlights: [
+      {
+        title: "Estética dinámica por categoría y herencia nutricional automática (Duy Amis)",
+        description:
+          "Cada línea de productos guarda su propia paleta de colores en la base de datos y el sitio dibuja al vuelo el mantel a cuadros y los bordes gráficos alineados. Además, cada producto hereda automáticamente la tabla nutricional e ingredientes de su categoría si no necesita una propia.",
+      },
+      {
+        title: "Fotos guardadas dentro de la base de datos + miniaturas automáticas",
+        description:
+          "En lugar de depender de carpetas sueltas que se pierden al migrar servidores, las fotos viven dentro de SQL Server; las imágenes de visitantes generan miniaturas livianas de 300 px automáticamente y el navegador las recuerda hasta 1 año para cargar instantáneo.",
+      },
+      {
+        title: "Inicio de sesión único sin cortes y memoria rápida auto-actualizable",
+        description:
+          "El servidor entrega el panel /admin sin redirecciones que pierdan la sesión corporativa, y un sistema propio de caché identifica qué datos cambiaron en cada guardado para limpiar únicamente lo necesario y mantener las 4 webs siempre rápidas y al día.",
       },
     ],
   },
   {
     slug: "auro-gastos",
     title: "Auro Gastos",
-    subtitle: "SaaS de Finanzas Personales Bimonetario (ARS / USD)",
+    subtitle: "Plataforma en la Nube por Suscripción (SaaS) de Finanzas Personales en Pesos y Dólares",
     category: "SaaS",
     client: "Proyecto Propio (SaaS)",
     featured: true,
-    badge: "En Vivo · Web App & Desktop",
+    badge: "Web · Mobile · Desktop",
     summary:
-      "Control de gastos e ingresos bimonetario con arquitectura híbrida offline-first, cotización del dólar en vivo, Google OAuth2 y sincronización en la nube.",
+      "Software en la nube por suscripción (SaaS) para llevar gastos, ahorros, vencimientos y cierres mensuales en ARS y USD. Funciona sin internet en celular y PC, sincroniza todo al volver la señal y cobra automáticamente con Mercado Pago.",
     heroDescription:
-      "Producto propio de gestión financiera personal diseñado para el contexto bimonetario (ARS/USD). Combina una Web App desplegada en Netlify y cliente Desktop en Electron con API en Render (FastAPI) y PostgreSQL en Supabase.",
+      "Auro Gastos es una plataforma SaaS (software por suscripción en la nube) pensada para ordenar finanzas personales en pesos y dólares sin depender de planillas manuales ni de tener internet todo el tiempo. Su arquitectura offline-first guarda cada gasto en el dispositivo al instante y lo sincroniza automáticamente con la nube al recuperar señal. Reúne aplicación web, app móvil iOS/Android con widgets de pantalla de inicio y Centro de Control de iOS 18, programa de escritorio Windows, acceso con Google y suscripciones automáticas en Mercado Pago.",
     logo: "/images/auro/logo.png",
     coverImage: "/images/auro/dahsboard.png",
     stack: [
       "React",
-      "Vite",
+      "React Native",
+      "Expo",
       "Electron",
-      "Tailwind CSS",
       "Python",
       "FastAPI",
       "PostgreSQL",
-      "Supabase",
       "SQLite",
-      "Render",
       "Google OAuth2",
       "Mercado Pago",
+      "Docker",
+      "Coolify",
     ],
     stackUsage: {
       React:
-        "Interfaz del dashboard financiero bimonetario (ARS/USD), carga ágil de movimientos, categorías personalizadas y reportes de cierre mensual.",
-      Vite:
-        "Empaquetado veloz tanto de la Web App desplegada en Netlify como del cliente de escritorio.",
+        "Interfaz de la SPA web en producción, el cliente de escritorio y la landing promocional (React 19), con modo claro/oscuro, gráficos SVG tipo donut sin dependencias externas y formateo bimonetario ARS/USD.",
+      "React Native":
+        "App móvil nativa para iOS y Android con navegación por pestañas, gráficos vectoriales SVG y pantallas optimizadas para cargar ingresos o gastos en segundos.",
+      Expo:
+        "SDK 54 con expo-router, biometría (Face ID / huella), SecureStore, notificaciones locales, actualizaciones OTA y Config Plugins propios que inyectan widgets SwiftUI/WidgetKit en iOS y Quick Settings Tile en Android.",
       Electron:
-        "Aplicación de escritorio con arquitectura híbrida offline-first para registrar gastos e ingresos incluso sin conexión a internet.",
-      "Tailwind CSS":
-        "Estilizado responsivo de métricas financieras, balances en pesos y dólares y paneles de análisis por periodo.",
+        "Cliente de escritorio Windows (Electron 34 + instalador NSIS) con IPC aislado mediante contextBridge, deep-link miscuentas://, servidor HTTP efímero para Google OAuth2 y respaldos .db / .sql.",
       Python:
-        "Lógica backend con SQLAlchemy 2.0, validación Pydantic v2 y consumo en vivo de cotizaciones del dólar vía DolarApi.",
+        "Lenguaje base del backend (Python 3.12 en contenedor slim sin usuario root) con validación estricta de contratos y montos decimales mediante Pydantic v2.",
       FastAPI:
-        "API RESTful asíncrona stateless protegida por JWT encargada de la sincronización incremental entre dispositivos.",
+        "API REST asíncrona con 32 endpoints organizados en 5 routers (auth, users, subscriptions, webhooks y sync), migración automática al arrancar y motor de alertas de vencimientos de servicios.",
       PostgreSQL:
-        "Base de datos relacional en la nube que almacena cuentas bimonetarias, categorías, transacciones y cierres contables.",
-      Supabase:
-        "Hosting gestionado de PostgreSQL para garantizar respaldo en la nube y disponibilidad multidispositivo.",
+        "Base de datos relacional en producción (PostgreSQL 17) consultada vía SQLAlchemy 2.0 AsyncIO y asyncpg, con bloqueos pesimistas (FOR UPDATE) e índice único parcial para garantizar integridad contable.",
       SQLite:
-        "Persistencia local integrada en la versión Electron para trabajar offline y sincronizar automáticamente al recuperar conexión.",
-      Render:
-        "Infraestructura cloud donde corre la API FastAPI en producción con despliegue continuo.",
+        "Motor local offline-first en móvil (expo-sqlite con cola sync_queue y mapeo de IDs locales/cloud) y en escritorio (sqlite3 nativo con respaldo manual y migración masiva a la nube).",
       "Google OAuth2":
-        "Inicio de sesión rápido y seguro que unifica la cuenta del usuario entre la Web App y la app de escritorio.",
+        "Autenticación federada con verificación criptográfica de ID Tokens en el servidor (google-auth) y emisión de JWT propios (HS256) adaptada a web, móvil nativo y escritorio.",
       "Mercado Pago":
-        "Integración de Checkout Pro y Webhooks automáticos para gestionar planes y suscripciones Freemium/Premium del SaaS.",
+        "SDK oficial para suscripciones mensuales recurrentes (preapproval) y webhook que consulta siempre el estado real contra la API de Mercado Pago antes de activar o revocar el plan Premium.",
+      Docker:
+        "Orquestación multi-contenedor con Docker Compose (Nginx + SPA web, FastAPI/Uvicorn sin root y PostgreSQL 17 con healthchecks y volumen persistente).",
+      Coolify:
+        "Despliegue autogestionado en servidor propio Linux con Coolify detrás de Cloudflare Tunnel, sin exponer puertos internos y con despliegues reproducibles.",
     },
     links: [
-      { label: "Probar Web App", href: "https://auro-gastos.netlify.app/", kind: "live" },
-      { label: "Ver Landing Page", href: "https://landing-auro.netlify.app/", kind: "live" },
+      { label: "Abrir Web App", href: "https://auro.castaneus.com.ar", kind: "live" },
     ],
     kpis: [
       {
-        value: "ARS ↔ USD",
-        label: "Conversión en vivo",
-        detail: "Integración con DolarApi (blue y oficial) para balances reales",
-      },
-      {
-        value: "~5 hs/mes",
-        label: "Ahorro en conciliación",
-        detail: "Cierres contables mensuales y métricas automatizadas",
+        value: "3 Apps",
+        label: "Ecosistema Multiplataforma",
+        detail:
+          "SPA Web, app móvil nativa (iOS y Android) y cliente Desktop Windows sincronizados contra la misma API y base de datos.",
       },
       {
         value: "100%",
-        label: "Multidispositivo",
-        detail: "Sincronización cloud con Google OAuth2 + soporte offline en SQLite",
+        label: "Funciona Sin Internet",
+        detail:
+          "Arquitectura offline-first: guardás gastos al instante en el dispositivo (SQLite) y se sincronizan solos apenas vuelve la conexión.",
       },
       {
-        value: "SaaS",
-        label: "Suscripciones",
-        detail: "Checkout Pro y Webhooks automáticos con Mercado Pago",
+        value: "32",
+        label: "Endpoints REST Async",
+        detail:
+          "Servidor rápido en FastAPI + PostgreSQL 17 que maneja cuentas Google, sincronización entre dispositivos, ahorros, cierres y cobros.",
+      },
+      {
+        value: "ARS / USD",
+        label: "Contabilidad Bimonetaria",
+        detail:
+          "Saldos separados y balance consolidado con cotización automática del Dólar Blue y tipo de cambio histórico por movimiento.",
       },
     ],
     features: [
       {
-        title: "1. Dashboard de Salud Financiera Bimonetario",
+        title: "1. Dashboard Bimonetario, Carga Rápida y Balance Consolidado",
         description:
-          "Resumen consolidado de cuentas en pesos y dólares: balances totales, evolución mensual de gastos, saldo neto disponible y accesos rápidos a movimientos.",
-        images: [{ label: "Dashboard Principal", src: "/images/auro/dahsboard.png" }],
-      },
-      {
-        title: "2. Carga Ágil de Ingresos y Egresos",
-        description:
-          "Registro inmediato de transacciones con monto, moneda, categoría personalizada, fecha y notas, recalculando todos los indicadores al instante.",
-        images: [{ label: "Carga de Movimientos", src: "/images/auro/carga.png" }],
-      },
-      {
-        title: "3. Categorías Personalizadas & Cotización en Tiempo Real",
-        description:
-          "Administración completa de categorías contables junto con consulta automática a DolarApi para mantener tipos de cambio siempre actualizados.",
+          "Panel principal reactivo con saldos independientes en ARS y USD junto al balance consolidado usando la cotización automática del Dólar Blue. Incorpora gráfico donut SVG por categoría, carga ágil de ingresos/gastos, filtros por período activo o rango de fechas y alertas de servicios próximos a vencer.",
         images: [
-          {
-            label: "Gestión de Categorías",
-            src: "/images/auro/gestion de categorias.png",
-          },
-          {
-            label: "Cotización Dólar",
-            src: "/images/auro/cotizacion.png",
-          },
+          { label: "Dashboard Web", src: "/images/auro/dahsboard.png" },
+          { label: "Carga de Movimientos", src: "/images/auro/carga.png" },
+          { label: "Cotización Dólar", src: "/images/auro/cotizacion.png" },
         ],
       },
       {
-        title: "4. Reportes Financieros & Cierres Contables",
+        title: "2. App Móvil Offline-First y Seguridad Biométrica (iOS & Android)",
         description:
-          "Análisis por periodos, cierres de mes y rangos personalizados para auditar hábitos de consumo y exportar balances.",
-        images: [{ label: "Reportes y Cierres", src: "/images/auro/reportes.png" }],
+          "Aplicación nativa en React Native y Expo diseñada para registrar ingresos o gastos en segundos incluso sin señal, escribiendo en SQLite local y encolando cambios en sync_queue para sincronizar automáticamente vía NetInfo. Protege los datos con bloqueo biométrico (Face ID, huella o PIN) y sesión cifrada en SecureStore.",
+        isMobile: true,
+        images: [
+          { label: "Inicio Móvil", src: "/images/auro/mobile-inicio.jpg" },
+        ],
+      },
+      {
+        title: "3. Widgets Nativos y Centro de Control iOS 18 / Android",
+        description:
+          "Integración directa con el sistema operativo mediante Expo Config Plugins propios: en iOS inyecta una extensión WidgetKit/SwiftUI con 3 widgets de pantalla de inicio (Resumen, Gastos por Categoría y Acceso Rápido) más 2 controles nativos del Centro de Control de iOS 18 (AppIntents); en Android suma Quick Settings Tile y widgets de acceso rápido.",
+        isMobile: true,
+        images: [
+          { label: "Widgets Home", src: "/images/auro/widgets-home.jpg" },
+        ],
+      },
+      {
+        title: "4. Ahorros Personales Idempotentes y Metas Acumulativas",
+        description:
+          "Bóveda independiente de ahorros en ARS y USD sincronizada entre web y móvil, con aportes y retiros protegidos por código único UUID y validación transaccional de saldo disponible. Se complementa con Metas de Ahorro configurables por moneda, objetivo, fecha límite y seguimiento visual.",
+        isMobile: true,
+        images: [
+          { label: "Ahorros Personales", src: "/images/auro/mobile-ahorros.png" },
+        ],
+      },
+      {
+        title: "5. Cierres Contables, Reportes e Historial Filtrable",
+        description:
+          "Motor de cierre de mes atómico que congela todos los movimientos abiertos bajo un período cerrado y traslada opcionalmente el sobrante en ARS/USD al nuevo ciclo. Los reportes auditan meses cerrados o rangos personalizados respetando el tipo de cambio histórico guardado al cargar cada transacción.",
+        images: [
+          { label: "Reportes Históricos", src: "/images/auro/reportes.png" },
+        ],
+      },
+      {
+        title: "6. Servicios Recurrentes, Desktop Electron y Suscripción SaaS",
+        description:
+          "Detecta automáticamente vencimientos mensuales de servicios con alertas a 5 días y notificaciones locales móviles, permite personalizar categorías y ofrece cliente Desktop Windows en Electron con backups .db/.sql y suscripción mensual automatizada con Mercado Pago.",
+        images: [
+          {
+            label: "Categorías y Ajustes",
+            src: "/images/auro/gestion de categorias.png",
+          },
+        ],
       },
     ],
     architectureSubtitle:
-      "Servicios cloud distribuidos pensados para alta disponibilidad, acceso desde cualquier dispositivo y privacidad de datos.",
+      "Plataforma SaaS pensada para funcionar aunque te quedes sin internet y sincronizar web, celular y computadora contra un único núcleo en PostgreSQL 17 y Docker.",
     architecture: [
       {
-        tag: "Backend",
-        title: "API RESTful en Render (FastAPI)",
+        tag: "Frontend & Desktop",
+        title: "SPA Web (React 19) y App de Escritorio Electron",
         description:
-          "Backend asíncrono con SQLAlchemy 2.0 y Pydantic v2, endpoints stateless protegidos por JWT y sincronización incremental.",
+          "La web se sirve desde Nginx con proxy inverso hacia la API, mientras el cliente Windows en Electron 34 opera con SQLite local, ventana aislada por contextBridge, enlaces propios (miscuentas://) y exportación de copias de seguridad .db y .sql.",
       },
       {
-        tag: "Persistencia",
-        title: "PostgreSQL en Supabase + SQLite Local",
+        tag: "App Móvil",
+        title: "Expo Offline-First y Extensiones Nativas SwiftUI / Android",
         description:
-          "Almacenamiento relacional escalable en la nube combinado con persistencia offline-first para la versión de escritorio.",
+          "Funciona 100% sin conexión sobre SQLite local con motor de sincronización en cola (sync_queue), desbloqueo biométrico y Config Plugins a medida que generan widgets nativos de iOS 18 (WidgetKit/AppIntents) y accesos rápidos en Android.",
       },
       {
-        tag: "Auth & Pagos",
-        title: "Google OAuth2 & Mercado Pago",
+        tag: "Motor Central",
+        title: "API Asíncrona FastAPI y PostgreSQL 17",
         description:
-          "Inicio de sesión sin fricción multidispositivo y monetización Freemium/Premium automatizada mediante Webhooks.",
+          "32 endpoints sobre SQLAlchemy 2.0 y asyncpg que coordinan Google OAuth2, sincronización bidireccional, alertas de vencimientos, operaciones contables con bloqueo transaccional y suscripciones recurrentes en Mercado Pago.",
       },
       {
-        tag: "Integración",
-        title: "Cotización en Vivo con DolarApi",
+        tag: "Despliegue",
+        title: "Docker Compose en Coolify detrás de Cloudflare Tunnel",
         description:
-          "Sincronización dinámica de cotizaciones del mercado para convertir gastos y metas de ahorro sin carga manual.",
+          "Tres contenedores coordinados (Nginx, API sin privilegios root y PostgreSQL 17 con chequeos de salud y volumen persistente) alojados en servidor propio Linux con Coolify, más distribución móvil vía EAS Build y actualizaciones OTA.",
+      },
+    ],
+    securityProtections: [
+      {
+        badge: "Privacidad",
+        prevents: "Accesos ajenos a tus finanzas si alguien agarra tu celular o PC",
+        description:
+          "Iniciás sesión validando tu cuenta de Google directamente en el servidor, la app móvil exige Face ID, huella o PIN con credenciales en el llavero seguro y la versión de PC suma bloqueo local con contraseña cifrada.",
+        mechanism: "Google OAuth2 · Biometría · SecureStore",
+      },
+      {
+        badge: "Integridad",
+        prevents: "Traspasos duplicados o saldos negativos en tus ahorros",
+        description:
+          "Si tocás dos veces el botón o falla internet justo al mover plata a tus ahorros, cada operación lleva un código único (idempotencia) y bloqueo en base de datos para que jamás se transfiera dos veces.",
+        mechanism: "Idempotencia UUID · Bloqueo FOR UPDATE",
+      },
+      {
+        badge: "Sin señal",
+        prevents: "Perder gastos cargados cuando no tenés internet (Offline-First)",
+        description:
+          "Offline-first significa que primero se guarda en tu dispositivo y después se sube solo a la nube cuando vuelve la señal, sin perder un solo movimiento y con copias de seguridad descargables en PC.",
+        mechanism: "SQLite Local · Cola de sincronización",
+      },
+      {
+        badge: "Pagos",
+        prevents: "Activaciones falsas o cobros fantasmas en las suscripciones Premium",
+        description:
+          "Cuando Mercado Pago avisa que entró un cobro (webhook), el servidor nunca confía ciegamente en el mensaje: consulta directo la API oficial de Mercado Pago antes de activar o dar de baja el plan.",
+        mechanism: "Webhooks verificados · Mercado Pago API",
+      },
+      {
+        badge: "Escritorio",
+        prevents: "Robo de claves secretas o acceso al sistema desde la app Windows",
+        description:
+          "El programa de escritorio corre aislado de Windows y abre el inicio de sesión de Google en tu navegador oficial usando un canal temporal local, sin guardar nunca claves secretas dentro del instalador.",
+        mechanism: "IPC aislado · OAuth2 local efímero",
+      },
+      {
+        badge: "Historial",
+        prevents: "Ataques al servidor o romper el balance de meses ya cerrados",
+        description:
+          "El servidor corre sin permisos de administrador oculto detrás de Cloudflare Tunnel en Coolify; además, si borrás un movimiento de un mes ya cerrado, genera un ajuste compensatorio automático sin alterar el cierre anterior.",
+        mechanism: "Cloudflare Tunnel · Non-root · Contra-asientos",
+      },
+    ],
+    highlights: [
+      {
+        title: "Widgets nativos propios para iPhone (iOS 18) y Android sin salir de la pantalla",
+        description:
+          "Un complemento a medida de más de 1.000 líneas compila 3 widgets de pantalla de inicio (saldos, gráfico y acceso rápido) más 2 botones nativos en el Centro de Control de iOS 18, leyendo directamente los datos guardados en el teléfono.",
+      },
+      {
+        title: "Protección contra duplicados y ajustes automáticos en meses cerrados",
+        description:
+          "Cada movimiento de ahorro usa un código único para evitar que un doble toque o una reconexión duplique plata. Y si eliminás un gasto de un mes ya cerrado, el sistema crea un contra-asiento en el mes actual para mantener exacto el historial.",
+      },
+      {
+        title: "Sincronización automática entre dispositivos e inicio con Google seguro en PC",
+        description:
+          "La app móvil reconcilia automáticamente los datos creados sin internet contra la nube (respetando también borrados hechos en otro equipo), y la app de Windows completa Google OAuth2 desde el navegador oficial sin exponer secretos.",
       },
     ],
   },
   {
     slug: "nox",
-    title: "Nox — Sistema de Gestión Integral",
-    subtitle: "ERP / Punto de Venta, Stock, Caja y Reportes en Tiempo Real",
+    title: "NOX App",
+    subtitle: "Sistema de Punto de Venta (POS), Inventario y Gestión Comercial en Red Local",
     category: "Desktop",
-    client: "Comercio e Industria",
+    client: "Proyecto Propio (Software Comercial Local)",
     featured: true,
-    badge: "11 Módulos · Desktop + Realtime",
+    badge: "Windows · POS & Stock sin Internet",
     summary:
-      "Solución robusta de punto de venta, facturación, inventario, cuentas corrientes, arqueo de caja, impresión de etiquetas y métricas comerciales en tiempo real.",
+      "Programa instalable para comercios que reúne caja rápida con escáner, impresión automática de tickets térmicos de 70 mm, stock sincronizado en vivo entre cajas de la red local y reportes de ganancia real.",
     heroDescription:
-      "Sistema integral de gestión comercial construido con arquitectura híbrida: cliente de escritorio rápido en Electron + React y backend asíncrono en FastAPI con eventos en vivo vía Socket.io sobre MySQL.",
+      "NOX App resuelve el día a día de comercios que necesitan vender rápido sin depender de internet, manteniendo varias cajas sincronizadas dentro de la propia red interna del local (LAN). Se instala como un programa nativo de Windows conectado a un servidor local que arranca solo con la PC (servicio Windows) y guarda todo en MySQL 8. Reúne 11 módulos —desde punto de venta (POS) con descuentos, tickets térmicos instantáneos y devoluciones hasta editor masivo de precios y reportes de rentabilidad real— con permisos por rol y licencias.",
     logo: "/images/nox/Logo.webp",
-    coverImage: "/images/nox/nox-imagen1.webp",
+    coverImage: "/images/nox/nox-imagen3.webp",
     stack: [
-      "React",
-      "Vite",
       "Electron",
+      "React",
+      "JavaScript",
       "Tailwind CSS",
+      "Vite",
       "Python",
       "FastAPI",
-      "Socket.io",
+      "SQLAlchemy",
       "MySQL",
+      "WebSockets",
+      "JWT",
     ],
     stackUsage: {
-      React:
-        "Interfaz completa de los 11 módulos del sistema: dashboard ejecutivo, POS, stock, cuentas corrientes, arqueo de caja, etiquetas y roles.",
-      Vite:
-        "Compilación rápida del cliente frontend embebido en la aplicación de escritorio.",
       Electron:
-        "Cliente nativo de Windows optimizado para operación intensiva en mostrador, con atajos de teclado, lectores de barras e impresoras.",
+        "Empaqueta la aplicación como instalador Windows NSIS, gestiona instancia única, guarda la configuración local en userData y expone por IPC seguro (contextBridge) la detección de impresoras, pruebas /health e impresión térmica silenciosa de 70 mm.",
+      React:
+        "Construye las 11 pantallas operativas y administrativas con React Router, carrito POS reactivo, modales de búsqueda rápida y plantillas imprimibles dedicadas.",
+      JavaScript:
+        "Lenguaje base del frontend React, hooks personalizados de impresión térmica (usePrintTicket) y proceso principal/preload de Electron.",
       "Tailwind CSS":
-        "Diseño ágil y legible pensado para operar el punto de venta y los reportes comerciales con velocidad.",
+        "Estiliza toda la aplicación con interfaz clara para mostrador, utilidades de control de impresión (print:hidden) y formatos limpios para reportes A4 y tickets.",
+      Vite:
+        "Compila y empaqueta el frontend con recarga rápida integrada al desarrollo paralelo con Electron y salida optimizada para electron-builder.",
       Python:
-        "Motor de reglas comerciales para facturación, trazabilidad de inventario, combos, promociones y auditoría por empleado.",
+        "Impulsa el backend de negocio, el servidor ASGI, scripts de migración/backfill de base de datos y la importación masiva de planillas Excel con OpenPyXL.",
       FastAPI:
-        "Servidor REST asíncrono sobre Uvicorn que procesa ventas, actualizaciones de stock y consultas de caja con baja latencia.",
-      "Socket.io":
-        "Eventos bidireccionales en tiempo real para sincronizar caja, alertas de stock mínimo e impresión coordinada entre puestos.",
+        "Expone 9 routers REST y WebSocket con validación Pydantic, inyección de dependencias para sesiones de BD y JWT, carga de fotos de productos y tareas en segundo plano.",
+      SQLAlchemy:
+        "Modela las 9 tablas relacionales en MySQL, gestiona transacciones atómicas en ventas y devoluciones con rollback ante falta de stock y resguarda el costo histórico de cada ítem vendido.",
       MySQL:
-        "Base de datos relacional centralizada con índices optimizados para respuesta instantánea en caja y reportes de rentabilidad.",
+        "Base de datos relacional on-premise (MySQL 8) que centraliza inventario, ventas, detalles con costo histórico, devoluciones, gastos, clientes y usuarios en el servidor local del comercio.",
+      WebSockets:
+        "Sincroniza en tiempo real múltiples terminales conectadas a la misma LAN mediante dos canales autenticados con JWT (/ws/ventas y /ws/stock) para reflejar ventas y stock al instante.",
+      JWT:
+        "Protege los endpoints REST (PyJWT HS256) y las conexiones WebSocket, complementado con hashing bcrypt vía passlib y control de acceso por roles (Administrador / Vendedor).",
     },
     links: [],
     kpis: [
-      { value: "11", label: "Módulos integrados", detail: "De POS e inventario hasta roles y auditoría" },
-      { value: "Realtime", label: "Socket.io", detail: "Sincronización instantánea de caja, stock e impresión" },
-      { value: "Windows", label: "App Nativa", detail: "Empaquetada en Electron para operación intensiva en mostrador" },
+      {
+        value: "11",
+        label: "Módulos Integrados",
+        detail:
+          "Unifica POS, panel diario, inventario, ventas, devoluciones, gastos, clientes, categorías, reportes, usuarios y configuración de hardware.",
+      },
+      {
+        value: "70 mm",
+        label: "Impresión Silenciosa",
+        detail:
+          "Emite tickets térmicos directos a la ticketera vía Electron IPC sin abrir diálogos de Windows, con fallback automático a impresión estándar.",
+      },
+      {
+        value: "2 Canales",
+        label: "Tiempo Real LAN",
+        detail:
+          "WebSockets autenticados (/ws/ventas y /ws/stock) mantienen sincronizadas ventas y existencias al instante entre distintas cajas de la red local.",
+      },
+      {
+        value: "100% LAN",
+        label: "Sin Depender de Internet",
+        detail:
+          "Instalado en la red interna del comercio (on-premise) con servidor automático de Windows y MySQL 8 local para vender aunque se caiga internet.",
+      },
     ],
     features: [
       {
-        title: "1. Dashboard Ejecutivo",
+        title: "1. Punto de Venta (POS) e Impresión Térmica",
         description:
-          "Indicadores clave de ventas, estado de caja e inventario actualizados en tiempo real.",
-        images: [{ label: "Dashboard General", src: "/images/nox/nox-imagen1.webp" }],
-      },
-      {
-        title: "2. Punto de Venta (POS)",
-        description:
-          "Facturación veloz con lectura de códigos de barras, múltiples medios de pago y emisión de comprobantes.",
-        images: [{ label: "Punto de Venta", src: "/images/nox/nox-imagen2.webp" }],
-      },
-      {
-        title: "3. Control de Stock & Trazabilidad",
-        description:
-          "Alertas de stock mínimo, actualización ágil de precios y seguimiento completo de movimientos de inventario.",
-        images: [{ label: "Control de Stock", src: "/images/nox/nox-imagen3.webp" }],
-      },
-      {
-        title: "4. Clientes, Proveedores y Arqueo de Caja",
-        description:
-          "Cuentas corrientes de clientes, registro de compras a proveedores y cierres diarios conciliando efectivo, tarjetas y transferencias.",
+          "Pantalla diseñada para vender rápido con lector de códigos de barras o teclado: admite sintaxis cantidad*código (incluso decimales), doble confirmación con Enter y aviso inmediato de stock bajo. Permite descuentos por ítem o globales, selección de cliente, medio de pago (Efectivo / Transferencia) e impresión silenciosa de ticket térmico de 70 mm con logo del comercio.",
         images: [
-          { label: "Clientes", src: "/images/nox/nox-imagen4.webp" },
-          { label: "Proveedores", src: "/images/nox/nox-imagen5.webp" },
-          { label: "Arqueo de Caja", src: "/images/nox/nox-imagen6.webp" },
+          { label: "POS y Alerta Stock", src: "/images/nox/nox-imagen3.webp" },
+          { label: "Caja / Escáner", src: "/images/nox/nox-imagen2.webp" },
         ],
       },
       {
-        title: "5. Reportes, Etiquetas y Promociones",
+        title: "2. Panel de Control Diario y Alertas de Stock",
         description:
-          "Estadísticas de rentabilidad y productos más vendidos, generación de etiquetas de góndola con código de barras y combos/descuentos dinámicos.",
+          "Consolida la jornada en curso: cantidad de ventas, ingreso neto desglosado en efectivo (descontando devoluciones) y transferencias, gastos diarios, margen promedio y ganancia estimada. Incluye panel de productos por debajo de su umbral individual de stock bajo con listado imprimible para reposición y control de ventas pagadas vs. pendientes.",
         images: [
-          { label: "Reportes", src: "/images/nox/nox-imagen7.webp" },
-          { label: "Etiquetas", src: "/images/nox/nox-imagen8.webp" },
-          { label: "Promociones", src: "/images/nox/nox-imagen10.webp" },
+          { label: "Panel de Control", src: "/images/nox/nox-imagen4.webp" },
         ],
       },
       {
-        title: "6. Roles, Permisos y Configuración",
+        title: "3. Gestión de Inventario y Editor Masivo de Precios",
         description:
-          "Control jerárquico de accesos con auditoría por empleado, configuración de empresa, impresoras y respaldos.",
+          "Catálogo visual con imágenes, búsqueda por nombre o código, filtros multicategoría y stock en vivo vía WebSocket. Incorpora un Editor Masivo con recálculo bidireccional automático entre costo, porcentaje de margen y precio de venta, historial Deshacer/Rehacer (Undo/Redo), guardado diferencial e importación masiva desde Excel.",
         images: [
-          { label: "Usuarios y Roles", src: "/images/nox/nox-imagen9.webp" },
-          { label: "Configuración", src: "/images/nox/nox-imagen11.webp" },
+          { label: "Catálogo de Stock", src: "/images/nox/nox-imagen5.webp" },
+          { label: "Edición de Producto", src: "/images/nox/nox-imagen6.webp" },
+        ],
+      },
+      {
+        title: "4. Ventas, Devoluciones Trazables y Control de Gastos",
+        description:
+          "Historial paginado de ventas en tiempo real con vista de detalle, reimpresión de ticket y cobro posterior de ventas pendientes. El módulo de devoluciones valida cuántas unidades siguen disponibles para devolver, registra el motivo y permite elegir si reponer o no el artículo al stock, junto al registro de gastos operativos.",
+        images: [
+          { label: "Historial de Ventas", src: "/images/nox/nox-imagen7.webp" },
+          { label: "Detalle de Venta", src: "/images/nox/nox-imagen8.webp" },
+          { label: "Devoluciones", src: "/images/nox/nox-imagen9.webp" },
+        ],
+      },
+      {
+        title: "5. Reportes Financieros y Rentabilidad Real (Solo Admin)",
+        description:
+          "Genera balances por rango de fechas cruzando ventas, devoluciones, gastos y el costo histórico congelado en cada línea vendida. Calcula Ingresos Netos, Saldo real en Caja, Costo de Mercadería Vendida, Ganancia Exacta y rankings de productos más vendidos y de baja rotación, listos para imprimir en formato A4.",
+        images: [
+          { label: "Resumen Financiero", src: "/images/nox/nox-imagen10.webp" },
+        ],
+      },
+      {
+        title: "6. Configuración Desktop, Hardware y Control de Acceso",
+        description:
+          "Asistente de arranque y panel administrativo para enlazar cada caja con la IP del servidor LAN mediante prueba /health, seleccionar y probar la impresora térmica nativa de Windows y personalizar nombre y logo del comercio. Completa con gestión de usuarios por rol (Administrador / Vendedor) y validación/renovación automática de licencia.",
+        images: [
+          { label: "Configuración LAN y Ticketera", src: "/images/nox/nox-imagen11.webp" },
+          { label: "Acceso por Usuario", src: "/images/nox/nox-imagen1.webp" },
         ],
       },
     ],
     architectureSubtitle:
-      "Infraestructura híbrida de escritorio y servidor web optimizada para mostradores de alta demanda.",
+      "Arquitectura cliente-servidor en red local (LAN) pensada para comercios: app instalable de escritorio conectada en tiempo real a un servicio Windows FastAPI con MySQL 8.",
     architecture: [
       {
-        tag: "Backend",
-        title: "FastAPI & Uvicorn Async Server",
+        tag: "App Escritorio",
+        title: "Cliente Electron + React con Puente de Hardware",
         description:
-          "Endpoints RESTful de alta velocidad en Python para operaciones críticas de facturación y sincronización.",
+          "Instalador Windows NSIS con instancia única y configuración local en userData. Mediante un puente IPC aislado (contextIsolation) detecta impresoras del sistema, prueba conectividad LAN sin bloqueos CORS e imprime tickets térmicos de 70 mm sin abrir ventanas emergentes.",
       },
       {
-        tag: "Desktop",
-        title: "Electron + React + Vite",
+        tag: "Motor Central",
+        title: "API REST y WebSockets FastAPI como Servicio Windows",
         description:
-          "Cliente multiplataforma fluido con atajos de teclado y soporte directo para lectores e impresoras.",
+          "Corre en segundo plano como servicio persistente de Windows mediante NSSM. Organiza 9 módulos en capas (routers, validadores Pydantic y servicios) y difunde eventos de nuevas ventas y stock en vivo al resto de las cajas con BackgroundTasks.",
       },
       {
-        tag: "Realtime",
-        title: "Motor de Eventos Socket.io",
+        tag: "Base de Datos",
+        title: "MySQL 8 Local y Transacciones Atómicas SQLAlchemy",
         description:
-          "Comunicación bidireccional en vivo para ventas, alertas de stock e impresiones coordinadas.",
+          "Esquema relacional de 9 tablas en la red del comercio con transacciones atómicas para descontar o reponer mercadería y registro del costo histórico unitario en cada venta para calcular ganancias reales sin alteraciones.",
       },
       {
-        tag: "Datos",
-        title: "MySQL & Caché Local",
+        tag: "Control Comercial",
+        title: "Roles, Licenciamiento y Carga Masiva Excel",
         description:
-          "Persistencia relacional centralizada con consultas indexadas para respuesta instantánea en caja.",
+          "Distingue permisos entre Administrador y Vendedor, integra verificación y renovación automática de licencia al iniciar el programa y soporta actualización masiva de precios desde Excel con OpenPyXL.",
+      },
+    ],
+    securityProtections: [
+      {
+        badge: "Permisos",
+        prevents: "Que un vendedor vea ganancias reales o toque ajustes críticos",
+        description:
+          "El sistema separa los permisos desde el servidor: los vendedores operan caja y consultas habilitadas, mientras reportes de rentabilidad, altas de usuarios, costos y configuración de hardware quedan exclusivos para administradores.",
+        mechanism: "Roles Admin / Vendedor · JWT HS256",
+      },
+      {
+        badge: "Stock exacto",
+        prevents: "Descuadres de stock al vender desde varias cajas a la vez",
+        description:
+          "Cada venta y devolución funciona como operación todo-o-nada (transacción atómica): si dos cajas intentan vender la última unidad juntas o devolver de más, el sistema la cancela limpia sin descuadrar el inventario.",
+        mechanism: "Transacciones atómicas · Rollback SQLAlchemy",
+      },
+      {
+        badge: "Seguridad",
+        prevents: "Robo de contraseñas o escuchas indebidas dentro de la red local",
+        description:
+          "Las contraseñas jamás se guardan legibles sino cifradas (bcrypt), y tanto las consultas como la sincronización en vivo entre cajas (WebSockets) exigen una sesión firmada válida.",
+        mechanism: "Bcrypt · Auth REST y WebSockets",
+      },
+      {
+        badge: "Sin internet",
+        prevents: "Frenar las ventas del local cuando se corta internet",
+        description:
+          "Al funcionar 100% en la red interna del local (LAN / on-premise) con MySQL 8 y un servidor que arranca solo con Windows, las cajas siguen cobrando, descontando stock e imprimiendo tickets aunque se caiga internet.",
+        mechanism: "100% On-Premise LAN · Servicio Windows",
+      },
+      {
+        badge: "Rentabilidad",
+        prevents: "Que una suba de precios futura arruine tus reportes pasados",
+        description:
+          "Cada producto vendido congela en la base el costo que tenía ese día. Si la semana que viene aumenta el proveedor, tus balances de meses anteriores siguen mostrando la ganancia exacta que obtuviste.",
+        mechanism: "Costo histórico congelado · Auditoría",
+      },
+      {
+        badge: "Estabilidad",
+        prevents: "Accesos riesgosos a Windows, ventanas duplicadas o uso sin licencia",
+        description:
+          "La app aísla su interfaz del sistema operativo, impide abrir dos copias en la misma PC (evitando conflictos con la ticketera) y verifica o renueva la licencia del comercio al iniciar.",
+        mechanism: "IPC aislado · Instancia única · Licencia",
+      },
+    ],
+    highlights: [
+      {
+        title: "Impresión directa de tickets de 70 mm sin ventanas molestas",
+        description:
+          "El programa detecta las ticketeras instaladas en Windows, arma el ticket con el logo del negocio en segundo plano y lo imprime directo sin abrir cuadros de confirmación en cada venta (y si no hay ticketera, ofrece impresión común automáticamente).",
+      },
+      {
+        title: "Costo histórico congelado por venta y devoluciones exactas",
+        description:
+          "Cada venta guarda el costo que tenía cada producto en ese momento para calcular ganancias netas reales; además, devoluciones controla cuántas unidades quedan por devolver, respeta descuentos previos y deja elegir si volver la mercadería al stock.",
+      },
+      {
+        title: "Cajas sincronizadas en vivo por red local y Editor Masivo con Deshacer/Rehacer",
+        description:
+          "Apenas se confirma una venta, el resto de las computadoras del local actualizan su stock al instante por WebSocket. El Editor Masivo recalcula costo, margen y precio de venta en simultáneo, permite Deshacer/Rehacer y guarda solo los cambios.",
       },
     ],
   },
   {
     slug: "app-precios",
-    title: "App de Precios",
-    subtitle: "Gestión de Precios y Cartelería Automática para Retail",
+    title: "Precios Don Emilio",
+    subtitle: "Aplicación de Escritorio para Gestión de Precios y Cartelería Retail",
     category: "Desktop",
-    client: "Don Emilio Autoservicio Mayorista",
+    client: "Grupo Don Emilio",
     companyId: "donemilio",
     featured: false,
-    badge: "Demo Interactiva",
+    badge: "Producción · Windows · Auto-Update",
     summary:
-      "Aplicación de escritorio para auditoría de precios, lectura de códigos de barra y generación automática de cartelería A4/A5 y etiquetas de góndola.",
+      "Programa de escritorio en Windows que centraliza el control diario de precios, detecta errores de carga sospechosos y ofrece un editor visual en tamaño real para diseñar e imprimir carteles A4/A5 sin descuadres.",
     heroDescription:
-      "Herramienta retail diseñada para mantener sincronizados góndola y sistema central. Permite escanear productos, detectar variaciones por fecha, imprimir cartelería estandarizada y exportar reportes en Excel y PDF.",
+      "Aplicación de escritorio desarrollada para el salón de ventas de Grupo Don Emilio. Conecta en vivo con el sistema central para auditar cambios diarios de precios, controlar qué ofertas empiezan o vencen hoy y diseñar cartelería en formatos A4, A5, Destacado y grillas 2x3 mediante un editor visual arrastrable (WYSIWYG: lo que ves en pantalla sale exacto en el papel). Imprime directo sin abrir ventanas de diálogo, bloquea la PC a los 2 minutos de inactividad y se actualiza sola en segundo plano (OTA).",
     logo: "/images/precios/precios-icono.webp",
-    coverImage: "/images/precios/precios-imagen1.webp",
-    stack: ["React", "Vite", "Electron", "FastAPI", "Python", "MySQL", "Bootstrap"],
+    coverImage: "/images/precios/editor-a4.jpg",
+    stack: [
+      "Electron",
+      "React",
+      "JavaScript",
+      "Vite",
+      "React Router",
+      "Bootstrap",
+      "React Draggable",
+      "PDF-to-Printer",
+      "Electron Updater",
+      "SweetAlert2",
+    ],
     stackUsage: {
-      React:
-        "Pantallas de escaneo de productos, generación en un clic de cartelería A4/A5, etiquetas de góndola y auditoría histórica de precios.",
-      Vite:
-        "Empaquetado ligero y rápido del cliente frontend para la app de escritorio.",
       Electron:
-        "Aplicación nativa integrada con lectores de códigos de barra USB e impresoras en estaciones de salón y depósito.",
-      FastAPI:
-        "API de alta velocidad para consultar y actualizar en lote catálogos de miles de artículos sin bloqueos.",
-      Python:
-        "Motor de cálculo de costos, márgenes e impuestos y exportación inmediata de reportes a Excel y PDF.",
-      MySQL:
-        "Base de datos indexada para resolver lecturas de códigos de barra y variaciones históricas por fecha en milisegundos.",
+        "Empaqueta la aplicación de escritorio para Windows con instancia única, persistencia de ventana (electron-window-state), puente IPC seguro vía contextBridge y ventanas ocultas para renderizar carteles en PDF A4 a escala real 1:1.",
+      React:
+        "Construye toda la interfaz interactiva en React 18: pantallas de cambios de precios y ofertas, editores visuales de cartelería en tiempo real, contexto de autenticación con bloqueo por inactividad y tema claro/oscuro.",
+      JavaScript:
+        "Lenguaje principal en los procesos Main, Preload y Renderer; implementa el motor de reglas comerciales (pricing.js), parsers multi-formato de fechas, heurísticas de anomalías y plantillas HTML imprimibles.",
+      Vite:
+        "Compila y empaqueta de forma rápida los procesos main, preload y renderer mediante electron-vite, junto a un build web con mocks de IPC para pruebas en navegador.",
+      "React Router":
+        "Gestiona la navegación SPA con HashRouter, rutas protegidas, paso de artículos entre listados y diseñadores de carteles, y atajos globales de teclado (Esc, F1–F4).",
       Bootstrap:
-        "Componentes y grillas estructuradas para las tablas de auditoría, filtros y plantillas de cartelería imprimible.",
+        "Estructura las tablas de alta densidad, formularios de búsqueda, grillas y controles en Cambio de Precios, Ofertas Activas y carga manual de etiquetas.",
+      "React Draggable":
+        "Junto con React Rnd habilita el editor WYSIWYG directo sobre el cartel: arrastre libre con ajuste magnético al centro para marca, descripción, precios y códigos de barras, más redimensionamiento de imágenes extra.",
+      "PDF-to-Printer":
+        "Ejecuta la impresión física silenciosa en Windows desde el proceso Main, listando impresoras reales (filtrando virtuales) y despachando PDFs A4 directo al spooler sin diálogos.",
+      "Electron Updater":
+        "Gestiona instaladores NSIS (electron-builder) y actualizaciones automáticas OTA desde GitHub Releases privado, con chequeo cada 5 minutos e instalación aprovechando ventanas de inactividad.",
+      SweetAlert2:
+        "Provee los modales interactivos para desbloquear la edición manual de precios con clave supervisora, confirmar actualizaciones descargadas y consultar datos técnicos de la versión.",
     },
-    links: [
+    links: [],
+    kpis: [
       {
-        label: "Probar Demo Interactiva",
-        href: "/projects/app-precios/index.html",
-        kind: "demo",
+        value: "4 Formatos",
+        label: "Diseñadores de Cartelería",
+        detail:
+          "Editores visuales en tamaño real para Oferta A4, Oferta A5, Media Destacado y grilla 2x3 (6 por hoja), más grilla de 18 etiquetas.",
       },
       {
-        label: "Ver Código",
-        href: "https://github.com/lautaromartinez04/App-de-Precios-FastAPI-",
-        kind: "repo",
+        value: "1:1 A4",
+        label: "Impresión Exacta Sin Descuadres",
+        detail:
+          "Bloquea el tamaño real de la hoja A4 y manda directo a la impresora física sin que el zoom de Windows corra los textos ni corte bordes.",
+      },
+      {
+        value: "40+",
+        label: "Versiones en Producción",
+        detail:
+          "Más de 40 actualizaciones desplegadas (v5.9.2) en los puestos de venta mediante auto-actualización en segundo plano (OTA).",
+      },
+      {
+        value: "2 min",
+        label: "Seguridad de Terminal",
+        detail:
+          "Bloqueo automático de pantalla por inactividad que preserva la vista actual y protege la edición manual de precios bajo clave.",
       },
     ],
     features: [
       {
-        title: "1. Escaneo Instantáneo de Productos",
+        title: "1. Monitoreo de Cambio de Precios y Alertas Heurísticas",
         description:
-          "Identificación al segundo mediante lector de códigos de barra o cámara para consultar precios vigentes, stock y promociones.",
-        images: [{ label: "Escaneo y Consulta", src: "/images/precios/precios-imagen1.webp" }],
+          "Consulta diaria de variaciones contra la API corporativa con filtros acumulativos por proveedor, marca y descripción, ordenamiento multicriterio y persistencia de sesión. Un motor heurístico marca automáticamente oportunidades de cartelería (Gangas con bajas ≥ 15%) y posibles errores de carga (subas ≥ 50% o bajas ≥ 20% en 30 días), con exportación a Excel, impresión compacta y salto en un clic al diseñador.",
+        images: [
+          { label: "Cambios de Precios", src: "/images/precios/cambio-de-precios.jpg" },
+        ],
       },
       {
-        title: "2. Cartelería Automática Lista para Imprimir",
+        title: "2. Gestión de Ofertas Activas y Vigencias",
         description:
-          "Generación en un clic de carteles A4, A5 y etiquetas de góndola estandarizadas ante cada actualización de precios.",
-        images: [{ label: "Cartelería Automática", src: "/images/precios/precios-imagen2.webp" }],
+          "Panel segmentado en tres pestañas operativas (Nuevas, Vigentes y Expiran Hoy) con contadores automáticos para coordinar el recambio diario de cartelería en salón. Permite filtrado múltiple, agrupamiento persistente, descarga en Excel, impresión directa A4 y envío directo del código de barras al generador.",
+        images: [
+          { label: "Nuevas", src: "/images/precios/ofertas-nuevas.jpg" },
+          { label: "Vigentes", src: "/images/precios/ofertas-vigentes.jpg" },
+          { label: "Expiran Hoy", src: "/images/precios/ofertas-expiran-hoy.jpg" },
+        ],
       },
       {
-        title: "3. Auditoría por Fecha & Exportación",
+        title: "3. Buscador Rápido y Motor de Reglas Comerciales",
         description:
-          "Consulta histórica de cambios de precio por fecha específica con exportación inmediata a Excel y PDF.",
-        images: [{ label: "Historial y Reportes", src: "/images/precios/precios-imagen3.webp" }],
+          "Búsqueda optimizada para escáner de códigos de barras o código interno que interpreta automáticamente la acción comercial del sistema (Default, Oferta, Promo con multiplicadores tipo 'Lleve 3 Pague 2', Puntos de Quiebre por volumen y Caja Cerrada con precio por bulto y unitario) antes de abrir el editor.",
+        images: [
+          { label: "Consulta", src: "/images/precios/generar-consulta.jpg" },
+          { label: "Oferta", src: "/images/precios/generar-oferta.jpg" },
+          { label: "Caja Cerrada", src: "/images/precios/generar-caja-cerrada.jpg" },
+          { label: "Punto de Quiebre", src: "/images/precios/generar-punto-quiebre.jpg" },
+        ],
+      },
+      {
+        title: "4. Estudio WYSIWYG de Cartelería (A4, A5, Destacado y 2x3)",
+        description:
+          "Suite de diseñadores en tiempo real para arrastrar cada bloque con guías magnéticas de centrado, redimensionar imágenes extra, ajustar fuentes con rueda del mouse o gestos pinch-to-zoom y editar precios bajo clave supervisora. Soporta inversión de precios (Unitario Grande / Pack Pequeño), etiquetas de Nuevo Lanzamiento y selector de 6 slots activos por hoja en formato 2x3.",
+        images: [
+          { label: "Editor de Cartel A4", src: "/images/precios/editor-a4.jpg" },
+        ],
+      },
+      {
+        title: "5. Seguridad de Terminal, Impresoras y Auto-Update OTA",
+        description:
+          "Control de acceso autenticado con pantalla de bloqueo automática tras 2 minutos de inactividad que conserva el contexto de trabajo. Incluye selector de impresora física real (filtrando PDF/XPS/Fax), cambio rápido de tema Claro/Oscuro (F4), atajos de teclado y actualizaciones automáticas OTA desde GitHub Releases.",
+        isMobile: true,
+        images: [
+          { label: "Impresoras y OTA", src: "/images/precios/config-ota.png" },
+        ],
       },
     ],
     architectureSubtitle:
-      "Plataforma comercial de baja latencia pensada para operación continua en salón y depósito.",
+      "Aplicación de escritorio multiproceso en Electron y React integrada a la API corporativa, con pipeline determinístico de impresión A4 1:1 y actualizaciones automáticas OTA.",
     architecture: [
       {
-        tag: "Backend",
-        title: "FastAPI High-Speed API",
+        tag: "App Escritorio",
+        title: "Proceso Principal Electron e IPC Seguro",
         description:
-          "Actualización y consulta en lote sobre catálogos de miles de artículos sin bloqueos.",
+          "Controla instancia única, recuerda tamaño y posición de ventana (electron-window-state), levanta ventanas ocultas de renderizado A4 y expone una interfaz mínima y aislada hacia React mediante contextBridge.",
       },
       {
-        tag: "Desktop",
-        title: "Cliente Nativo Electron",
+        tag: "Frontend",
+        title: "SPA React 18 y Estudio WYSIWYG",
         description:
-          "Integración fluida con impresoras y escáneres USB en estaciones de punto de venta.",
+          "Interfaz modular sobre HashRouter con hooks compartidos (useOfertaTemplate), motor de reglas comerciales (pricing.js), arrastre/redimensionado directo (react-draggable / react-rnd), modo claro/oscuro y atajos globales.",
       },
       {
-        tag: "Base de Datos",
-        title: "MySQL Indexado",
+        tag: "Impresión",
+        title: "Pipeline Determinístico HTML → PDF → Spooler",
         description:
-          "Índices optimizados para resolución de códigos de barra en milisegundos.",
+          "Inyecta tipografías e imágenes locales en Base64, fuerza viewport fijo A4 a 794×1123 px sin márgenes mediante printToPDF y envía el archivo directo a la impresora física seleccionada con pdf-to-printer.",
       },
       {
-        tag: "Cálculo",
-        title: "Motor de Márgenes e Impuestos",
+        tag: "Despliegue",
+        title: "Red Resiliente y Auto-Update OTA",
         description:
-          "Cálculo automático de costos, márgenes y actualización masiva de listas en ARS.",
+          "Cliente HTTP useFetch con autenticación Bearer/Cookie, cancelación con AbortController y reintentos ante errores 502/503/504; empaquetado NSIS con electron-builder y actualizaciones en segundo plano vía electron-updater.",
+      },
+    ],
+    securityProtections: [
+      {
+        badge: "Control",
+        prevents: "Cambios manuales no autorizados en precios de cartelería",
+        description:
+          "Los importes se leen directamente del sistema central; si excepcionalmente hace falta modificar un precio a mano en un cartel, la app exige clave de supervisor antes de destrabar el campo.",
+        mechanism: "Clave supervisora · SweetAlert2",
+      },
+      {
+        badge: "Privacidad",
+        prevents: "Que otra persona use la terminal si el operador se aleja",
+        description:
+          "Al cumplirse 2 minutos sin actividad en el puesto, la pantalla se bloquea automáticamente y solicita clave nuevamente, preservando intacta la vista o el cartel en edición.",
+        mechanism: "Bloqueo automático 2 min · Sesión protegida",
+      },
+      {
+        badge: "Auditoría",
+        prevents: "Imprimir carteles con errores graves de carga de precios",
+        description:
+          "Reglas automáticas revisan cada variación diaria y marcan visualmente subas sospechosas (≥ 50%), bajas bruscas (≥ 20%) o gangas destacadas para verificar antes de llevar carteles a góndola.",
+        mechanism: "Alertas inteligentes · pricing.js",
+      },
+      {
+        badge: "Precisión",
+        prevents: "Carteles descuadrados o enviados por error a impresoras virtuales",
+        description:
+          "Fuerza una escala A4 milimétrica 1:1 inmune al zoom de Windows y oculta impresoras virtuales (PDF, XPS, Fax) para que cada cartel salga directo por la impresora física correcta.",
+        mechanism: "Escala fija 794×1123 px · Filtro impresoras",
+      },
+      {
+        badge: "Continuidad",
+        prevents: "Interrupciones en hora pico por micro-cortes o actualizaciones",
+        description:
+          "Reintenta consultas automáticamente ante caídas breves de red, pre-calienta la conexión al desbloquear e instala actualizaciones en segundo plano (OTA) aprovechando pausas de inactividad.",
+        mechanism: "Reintentos automáticos · OTA en inactividad",
+      },
+      {
+        badge: "Escritorio",
+        prevents: "Accesos inseguros a Windows o duplicación de ventanas",
+        description:
+          "Aísla por completo la interfaz del sistema operativo con permisos acotados solo a impresión y actualizaciones, y garantiza una sola ventana abierta por puesto de trabajo.",
+        mechanism: "IPC aislado · Instancia única",
+      },
+    ],
+    highlights: [
+      {
+        title: "Impresión milimétrica 1:1 inmune al zoom de Windows",
+        description:
+          "Cada impresión fija exactamente el tamaño real de una hoja A4 (794×1123 px), incrusta las tipografías e imágenes dentro del documento y lo envía directo a la impresora física sin cuadros de diálogo, logrando que el papel salga idéntico a la pantalla en cualquier PC.",
+      },
+      {
+        title: "Motor propio de reglas comerciales y detector de precios sospechosos",
+        description:
+          "Reconoce automáticamente promociones tipo 'Lleve 3 Pague 2', calcula precios por volumen y Caja Cerrada, permite invertir qué precio se ve más grande (unitario o pack) y alerta sobre gangas (≤ -15%) o posibles errores de carga.",
+      },
+      {
+        title: "Actualizaciones silenciosas y ergonomía pensada para el piso de venta",
+        description:
+          "Se recupera sola ante micro-cortes de red, instala nuevas versiones automáticamente durante pausas de 2 minutos sin interrumpir al operador y agiliza el trabajo diario con pistola lectora, atajos F1–F4 y zoom táctil.",
       },
     ],
   },
   {
     slug: "app-lectores",
-    title: "App Lectores",
-    subtitle: "Red de Terminales de Autoconsulta & Señalización Digital",
+    title: "AppLectores",
+    subtitle: "Plataforma Kiosco de Consulta de Precios, Cartelería Digital y Monitoreo en Tiempo Real",
     category: "Desktop",
-    client: "Don Emilio Autoservicio Mayorista",
+    client: "Grupo Don Emilio · Operación Multisucursal",
     companyId: "donemilio",
     featured: false,
-    badge: "Demo Interactiva · IoT Retail",
+    badge: "Electron · FastAPI · WebSockets",
     summary:
-      "Terminales kiosco de verificación de precios en salón con monitoreo de red en vivo, publicidad digital en reposo y auditoría de escaneos.",
+      "Sistema integral para verificadores de precios y pantallas publicitarias en el salón de ventas, con gestión remota de videos sin cortes y monitoreo en vivo de cada escaneo y terminal.",
     heroDescription:
-      "Sistema integral que convierte cada verificador de precios en un canal inteligente: consulta ultrarrápida para el cliente, pantalla publicitaria administrable remotamente y panel en tiempo real del estado de cada terminal.",
+      "Los supermercados multisucursal necesitan verificadores de precios estables las 24 horas que muestren publicidad cuando nadie escanea y avisen al instante si una pantalla falla. AppLectores une una app kiosco en pantalla completa conectada a lectores de códigos de barras USB con un servidor central que administra toda la flota de pantallas, envía videos publicitarios de forma fluida (por tramos y precargados en memoria) y muestra cada escaneo en vivo en un panel web.",
     logo: "/images/lectores/lectores-icono.webp",
-    coverImage: "/images/lectores/lectores-imagen1.webp",
+    coverImage: "/images/lectores/lectores-imagen4.webp",
     stack: [
       "React",
-      "Vite",
       "Electron",
+      "Vite",
+      "JavaScript",
       "Python",
       "FastAPI",
-      "Socket.io",
+      "WebSockets",
       "MySQL",
-      "Bootstrap",
+      "Docker",
+      "GitHub Actions",
     ],
     stackUsage: {
       React:
-        "Interfaz en modo kiosco para las terminales de autoconsulta y panel central para monitoreo de red y campañas multimedia.",
-      Vite:
-        "Compilación optimizada del cliente web ejecutado dentro de las terminales y el panel administrativo.",
+        "Construye las dos interfaces SPA (v19): el cliente kiosco a pantalla completa con tarjetas dinámicas de tarifas y el panel web AdminLectores para monitoreo en vivo y playlists.",
       Electron:
-        "Modo pantalla completa resistente 24/7 en cada verificador de precios, enlazado directamente a lectores láser y CCD.",
+        "Empaqueta el cliente kiosco como instalador Windows 32-bit (ia32 NSIS) con pantalla completa, prioridad screen-saver, watchdog de foco cada 3 s, persistencia de servidor vía IPC y fallback local.",
+      Vite:
+        "Compila de forma independiente AdminLectores (/admin/) y AppLectores (/), inyectando la versión del build (__APP_VERSION__) en tiempo de compilación.",
+      JavaScript:
+        "Lenguaje principal de ambos frontends, hooks personalizados de captura de escáner HID (useScanner) y WebSockets (useWebSocket), más el proceso principal Electron.",
       Python:
-        "Puente de captura de hardware (Scanner Engine) y lógica de programación remota de publicidad por sucursal o terminal.",
+        "Runtime 3.11 del servidor central encargado de la lógica de negocio, tareas concurrentes con offloading a hilos (asyncio.to_thread) y compatibilidad Linux/Windows.",
       FastAPI:
-        "API de baja latencia que resuelve las consultas de precio y promociones en menos de 50 ms.",
-      "Socket.io":
-        "Heartbeat en vivo de terminales online/offline, despliegue remoto de piezas publicitarias y feed en tiempo real de escaneos.",
+        "Expone la API REST de dispositivos, multimedia e historial, implementa streaming de video HTTP 206 (Byte-Range en chunks de 1 MB) y sirve ambas SPAs compiladas desde un único puerto.",
+      WebSockets:
+        "Mantiene canales bidireccionales persistentes (/ws/device y /ws/admin) para heartbeats cada 5 s, transmisión en vivo de escaneos y sincronización remota de playlists.",
       MySQL:
-        "Persistencia del catálogo de precios, promociones activas y auditoría de los productos más consultados en salón.",
-      Bootstrap:
-        "Maquetación clara del panel de estado de terminales, gestor multimedia y monitor de lecturas.",
+        "Base de datos MySQL 8.0 operada con SQLAlchemy ORM y PyMySQL para persistir dispositivos, videos, relaciones muchos-a-muchos (device_media) e historial auditable de lecturas (scan_logs).",
+      Docker:
+        "Dockerfile multi-stage de 3 etapas (2 builders Node 20 + runtime python:3.11-slim) y Docker Compose con volúmenes persistentes para videos y base de datos.",
+      "GitHub Actions":
+        "Pipeline CI/CD que compila y publica automáticamente imágenes Docker etiquetadas por rama, SHA y versión semántica (v*) en GitHub Container Registry (ghcr.io).",
     },
-    links: [
+    links: [],
+    kpis: [
       {
-        label: "Probar Demo Interactiva",
-        href: "/projects/app-lectores/index.html",
-        kind: "demo",
+        value: "5 modos",
+        label: "Tarjetas de Precio",
+        detail:
+          "Renderizado automático según regla comercial (Normal, Promo, Oferta Especial, escala mayorista PQUIEBRE y Caja Cerrada) con tiempos adaptativos de 3 s a 6 s.",
       },
       {
-        label: "Ver Código",
-        href: "https://github.com/lautaromartinez04/Gestor-de-Verificadores",
-        kind: "repo",
+        value: "24/7",
+        label: "Auto-Recuperación Kiosco",
+        detail:
+          "Supervisores automáticos (watchdogs) devuelven el foco en 3 s, destraban videos congelados en 15 s, reconectan la red y limpian memoria solos.",
+      },
+      {
+        value: "2 SPAs + .exe",
+        label: "Despliegue Híbrido",
+        detail:
+          "Un solo contenedor Docker sirve el panel Admin, el Lector Web y la API, junto a un instalador liviano Windows 32-bit para terminales.",
+      },
+      {
+        value: "Sin cortes",
+        label: "Streaming + Memoria Local",
+        detail:
+          "Entrega videos por tramos (HTTP 206 en bloques de 1 MB) y los precarga en memoria de cada visor para reproducir campañas sin tirones.",
       },
     ],
     features: [
       {
-        title: "1. Monitoreo de Red en Tiempo Real",
+        title: "1. Terminal Kiosco de Consulta de Precios",
         description:
-          "Panel central que identifica al instante qué terminales están online y cuáles requieren asistencia técnica.",
-        images: [{ label: "Monitoreo de Terminales", src: "/images/lectores/lectores-imagen1.webp" }],
+          "Captura instantánea de códigos desde escáneres USB/HID con buffer de 200 ms y normalización EAN-12 a EAN-13. Consulta en vivo la API comercial detectando automáticamente la sucursal del visor, renueva el Bearer token de forma transparente (cada 7 h o ante 401/403) y presenta tarjetas glassmorphism adaptadas a 5 reglas comerciales.",
+        images: [
+          { label: "Precio / Oferta", src: "/images/lectores/lectores-imagen2.webp" },
+        ],
       },
       {
-        title: "2. Señalización Digital Dinámica",
+        title: "2. Cartelería Digital con Streaming HTTP 206 y Caché Local",
         description:
-          "En reposo, los verificadores reproducen videos e imágenes promocionales para potenciar ofertas en el salón.",
-        images: [{ label: "Pantalla Publicitaria", src: "/images/lectores/lectores-imagen2.webp" }],
+          "Entre escaneos, cada terminal o televisor reproduce en bucle los videos promocionales asignados a su perfil. El servidor entrega MP4/WebM por rangos de bytes (chunks de 1 MB) y el visor los precarga como Blob URL en memoria, con un watchdog que remonta el reproductor si detecta congelamiento por más de 15 segundos.",
+        images: [
+          { label: "Cartelería Activa", src: "/images/lectores/kiosk-signage.jpg" },
+        ],
       },
       {
-        title: "3. Gestión Remota de Contenidos",
+        title: "3. Dashboard de Escaneos en Vivo",
         description:
-          "Carga y programación de piezas multimedia asignables por sucursal o a terminales individuales.",
-        images: [{ label: "Gestor Multimedia", src: "/images/lectores/lectores-imagen3.webp" }],
+          "Panel de monitoreo en tiempo real conectado por WebSocket (/ws/admin) con reconexión automática cada 3 s e historial inicial desde MySQL. Muestra cada lectura al instante con hora local, lector, código, producto, precio, badges de oferta/mayorista, alertas de error y buscador instantáneo.",
+        images: [
+          { label: "Dashboard en Vivo", src: "/images/lectores/lectores-imagen4.webp" },
+        ],
       },
       {
-        title: "4. Auditoría en Vivo de Consultas",
+        title: "4. Gestión de Flota de Visores y Sincronización Remota",
         description:
-          "Feed en tiempo real de las lecturas de códigos de barra para detectar qué productos consultan más los clientes.",
-        images: [{ label: "Feed de Lecturas", src: "/images/lectores/lectores-imagen4.webp" }],
+          "Módulo para administrar terminales y televisores con estado ONLINE/OFFLINE e IP actualizados cada 5 s, alta y baja de equipos, asignación individual de playlists con vista previa acelerada (2x en hover) y comando global 'Sincronizar Todos' por broadcast WebSocket.",
+        images: [
+          { label: "Flota de Visores", src: "/images/lectores/lectores-imagen1.webp" },
+        ],
+      },
+      {
+        title: "5. Biblioteca Multimedia y Segmentación de Campañas",
+        description:
+          "Subida de videos MP4/WebM con autoasignación opcional a toda la flota, activación o pausa en un clic, vista previa acelerada y matriz muchos-a-muchos (device_media) para definir con precisión en qué pantallas o sucursales se proyecta cada campaña.",
+        images: [
+          { label: "Biblioteca Videos", src: "/images/lectores/lectores-imagen3.webp" },
+        ],
+      },
+      {
+        title: "6. Cliente Desktop Electron, Auto-Configuración y Menú Técnico",
+        description:
+          "Wrapper Windows ia32 pensado para terminales sin teclado ni mouse: incluye auto-conexión con reintentos, teclado numérico táctil para configurar IP/puerto vía IPC, selector de identidad que bloquea visores ya 'En uso' y menú técnico oculto (10 toques o atajos) con modo de pruebas y autocierre de seguridad a los 5 segundos.",
+        images: [
+          { label: "Configuración Táctil", src: "/images/lectores/kiosk-server-config.jpg" },
+        ],
       },
     ],
     architectureSubtitle:
-      "Integración de hardware de salón, sockets en tiempo real y administración centralizada.",
+      "Arquitectura Full-Stack orientada a eventos en tiempo real que coordina terminales kiosco Electron, streaming de video HTTP 206, WebSockets bidireccionales y despliegue centralizado en Docker.",
     architecture: [
       {
-        tag: "Hardware Bridge",
-        title: "FastAPI Scanner Engine",
+        tag: "App Escritorio",
+        title: "Cliente Kiosco Electron y React 19",
         description:
-          "Captura y resolución instantánea de eventos provenientes de lectores láser y CCD.",
+          "Aplicación Windows 32-bit (NSIS) que carga la interfaz directo desde el servidor con respaldo local offline, manteniendo pantalla completa, prioridad screen-saver, watchdog de foco cada 3 s y captura continua de escáneres USB/HID.",
       },
       {
-        tag: "Kiosco",
-        title: "Interfaz React + Electron",
+        tag: "Motor Central",
+        title: "API FastAPI, Streaming HTTP 206 y WebSockets",
         description:
-          "Modo pantalla completa resistente para operación 24/7 en terminales de autoservicio.",
+          "Sirve desde un solo puerto las rutas de dispositivos, media e historial, entrega videos por rangos de bytes (1 MB), aloja las dos SPAs compiladas y gestiona WebSockets concurrentes con bloqueo independiente por conexión.",
       },
       {
         tag: "Base de Datos",
-        title: "MySQL de Baja Latencia",
+        title: "MySQL 8.0 con Protección de Escrituras",
         description:
-          "Consultas de precios y promociones respondidas en menos de 50 ms.",
+          "Persiste equipos, videos, asignaciones muchos-a-muchos (device_media) y logs de escaneos con debounce de lecturas repetidas (5 s), throttling de heartbeats en RAM (60 s) y reseteo limpio de estados al arrancar.",
       },
       {
-        tag: "Realtime",
-        title: "WebSockets / Socket.io",
+        tag: "Despliegue",
+        title: "Docker Multi-Stage (3 Etapas) y CI/CD GHCR",
         description:
-          "Heartbeat de terminales, actualización remota de campañas y feed en vivo de escaneos.",
+          "Compila ambos frontends en Node 20 y los empaqueta en python:3.11-slim junto a Docker Compose con volúmenes persistentes, publicando imágenes versionadas automáticamente en ghcr.io vía GitHub Actions.",
       },
     ],
-  },
-  {
-    slug: "lactalog",
-    title: "LactaLog",
-    subtitle: "Trazabilidad Logística & Calidad para la Industria Láctea",
-    category: "Web",
-    client: "Duy Amis",
-    companyId: "duyamis",
-    featured: false,
-    badge: "Demo Interactiva",
-    summary:
-      "Control integral desde el tambo hasta el laboratorio: monitoreo de camiones, temperaturas, litros recolectados y validación de análisis de calidad.",
-    heroDescription:
-      "Plataforma web diseñada para asegurar la trazabilidad de cada litro de leche en planta, vinculando logística de transporte con controles de laboratorio (grasa, proteína y antibióticos).",
-    logo: "/images/lactalog/lactalog-icono.webp",
-    coverImage: "/images/lactalog/lactalog-imagen1.webp",
-    stack: ["React", "Vite", "Python", "FastAPI", "MySQL", "Bootstrap"],
-    stackUsage: {
-      React:
-        "SPA operativa con control panorámico en tiempo real, registro de transportes y módulo de validación de muestras de laboratorio.",
-      Vite:
-        "Desarrollo y compilación ágil del portal web para carga rápida desde planta y recepción.",
-      Python:
-        "Reglas de trazabilidad tambo-transporte-laboratorio, alertas automáticas de temperatura y bloqueo de lotes fuera de estándar.",
-      FastAPI:
-        "API REST con validación estricta en Pydantic v2 para registros críticos de litros recolectados y análisis (grasa, proteína y antibióticos).",
-      MySQL:
-        "Modelo relacional diseñado para trazabilidad completa por ruta, tambo, camión y periodo.",
-      Bootstrap:
-        "Diseño adaptativo para operar indistintamente desde oficinas de planta y dispositivos móviles en recepción.",
-    },
-    links: [
+    securityProtections: [
       {
-        label: "Probar Demo Interactiva",
-        href: "/projects/lactilog_demo/index.html",
-        kind: "demo",
+        badge: "Kiosco",
+        prevents: "Que clientes salgan a Windows o manipulen el menú técnico",
+        description:
+          "Cada terminal queda bloqueada a pantalla completa por encima de Windows; el menú técnico permanece oculto (requiere 10 toques o atajo) y se cierra solo a los 5 segundos si alguien lo deja abierto.",
+        mechanism: "Kiosco screen-saver · Autocierre 5 s",
       },
       {
-        label: "Ver Código",
-        href: "https://github.com/lautaromartinez04/lactalog",
-        kind: "repo",
+        badge: "Estabilidad",
+        prevents: "Pantallas colgadas, videos congelados o pérdida de foco del escáner",
+        description:
+          "Supervisores automáticos (watchdogs) recuperan el foco cada 3 segundos, reinician el video si se traba más de 15 segundos y refrescan la memoria cada hora solo cuando nadie está escaneando.",
+        mechanism: "Watchdogs 24/7 · Recuperación automática",
+      },
+      {
+        badge: "Sin cortes",
+        prevents: "Fallas de consulta por sesiones vencidas o micro-caídas de red",
+        description:
+          "El visor renueva su acceso a la API de precios cada 7 horas automáticamente, reproduce videos precargados en memoria local sin tirones y usa una copia interna si el servidor se reinicia.",
+        mechanism: "Auto-refresh Token · Caché local · Fallback",
+      },
+      {
+        badge: "Orden",
+        prevents: "Duplicar identidades o pisar un lector que ya está activo",
+        description:
+          "Al configurar una terminal nueva, la pantalla detecta qué visores están conectados en ese momento y bloquea elegir un equipo que ya figura como 'En uso'.",
+        mechanism: "Control de identidad · Estado ONLINE/OFFLINE",
+      },
+      {
+        badge: "Rendimiento",
+        prevents: "Saturar la base de datos por escaneos repetidos o tráfico masivo",
+        description:
+          "Descarta lecturas repetidas del mismo producto dentro de 5 segundos (debounce), agrupa señales de conexión en memoria antes de guardar y sincroniza cada pantalla sin choques.",
+        mechanism: "Debounce 5 s · Throttling 60 s · Lock por socket",
+      },
+      {
+        badge: "Mantenimiento",
+        prevents: "Tener que reinstalar cada equipo del salón ante mejoras visuales",
+        description:
+          "Como cada terminal carga su interfaz desde el servidor central (modelo Thin-Client), basta actualizar el contenedor Docker para renovar al instante todas las pantallas sin ir PC por PC.",
+        mechanism: "Thin-Client Zero-Touch · Docker CI/CD",
       },
     ],
-    features: [
+    highlights: [
       {
-        title: "1. Control Panorámico en Tiempo Real",
+        title: "Terminales que se arreglan solas las 24 horas (Watchdogs multicapa)",
         description:
-          "Dashboard centralizado con estado de todos los transportes, volumen recolectado y alertas tempranas de anomalías.",
-        images: [{ label: "Dashboard Logístico", src: "/images/lactalog/lactalog-imagen1.webp" }],
+          "Si una ventana de Windows tapa el lector, el foco vuelve en 3 s; si un video se congela, el reproductor se reinicia solo a los 15 s; cada 60 minutos en reposo libera memoria preventivamente y cualquier menú técnico se cierra solo a los 5 s.",
       },
       {
-        title: "2. Gestión de Transportes & Temperaturas",
+        title: "Sincronización masiva segura y base de datos siempre liviana",
         description:
-          "Registro detallado de camiones, choferes, litros y tiempos de arribo con alertas automáticas si la temperatura supera el límite.",
-        images: [{ label: "Registro de Transportes", src: "/images/lactalog/lactalog-imagen2.webp" }],
+          "Cada pantalla conectada tiene su propio turno de envío para evitar choques al actualizar todas a la vez; los avisos de 'estoy encendido' se agrupan en memoria (guardando cada 60 s) y se filtran escaneos duplicados en menos de 5 s.",
       },
       {
-        title: "3. Calidad de Laboratorio",
+        title: "Actualización remota de toda la flota sin tocar ninguna computadora",
         description:
-          "Carga y validación de muestras (grasa, proteína, antibióticos) con bloqueo automático de lotes fuera de estándar.",
-        images: [{ label: "Control de Laboratorio", src: "/images/lactalog/lactalog-imagen3.webp" }],
-      },
-    ],
-    architectureSubtitle:
-      "Ecosistema modular web enfocado en trazabilidad industrial y control de calidad.",
-    architecture: [
-      {
-        tag: "Backend",
-        title: "FastAPI REST Engine",
-        description:
-          "Validación estricta con Pydantic v2 para registros críticos de recolección y laboratorio.",
-      },
-      {
-        tag: "Frontend",
-        title: "React SPA",
-        description:
-          "Interfaz responsiva con filtros rápidos e indicadores visuales para operación en planta.",
-      },
-      {
-        tag: "Persistencia",
-        title: "Base de Datos MySQL",
-        description:
-          "Modelo relacional optimizado para consultas de rendimiento por ruta, tambo y periodo.",
-      },
-      {
-        tag: "Acceso",
-        title: "Diseño Adaptativo",
-        description:
-          "Operable tanto desde oficinas de planta como desde dispositivos móviles en recepción.",
+          "El instalador Windows carga la pantalla directamente desde el servidor central (usando su copia interna solo si se cae la red), así cualquier mejora visual o nueva regla de precios se aplica a todos los visores actualizando un solo contenedor.",
       },
     ],
   },
   {
     slug: "gestor-cvs",
-    title: "Gestor de CVs",
-    subtitle: "Portal de Postulantes, Análisis con IA (Claude Haiku) & Dashboard RRHH",
-    category: "Web",
+    title: "GDE CVs",
+    subtitle: "Plataforma de Reclutamiento (ATS) y Evaluación de Currículums con IA",
+    category: "Enterprise",
     client: "Grupo Don Emilio",
     companyId: "donemilio",
     featured: false,
-    badge: "IA Claude Haiku · Demo Interactiva",
+    badge: "Producción · IA Claude Haiku",
     summary:
-      "Digitalización integral del reclutamiento: carga de CVs en PDF, análisis y clasificación asistida por IA mediante API de Claude (Haiku), filtros avanzados y auditoría de decisiones.",
+      "Sistema integral de selección de personal (ATS) para Grupo Don Emilio con puntaje automático de currículums mediante Claude AI, buscador de candidatos en lenguaje natural, antivirus propio para PDFs y colaboración en vivo.",
     heroDescription:
-      "Plataforma corporativa que centraliza las postulaciones laborales del grupo, integrando la API de Claude (modelo Haiku) para procesar y extraer información clave de cada CV en segundos, acelerando la preselección de RRHH.",
+      "Centraliza todo el proceso de reclutamiento de las distintas unidades de negocio de Grupo Don Emilio, reemplazando carpetas y revisión manual por un sistema de seguimiento de candidatos (ATS). Combina un portal público de postulación —con detección automática de duplicados por DNI y antivirus propio que analiza cada PDF en memoria— junto a un panel interno de RRHH potenciado por Claude AI para puntuar afinidad (0–100), resumir experiencia y buscar perfiles preguntando en español cotidiano. Corre sobre FastAPI y SQL Server con presencia colaborativa en vivo e inicio de sesión único corporativo (SSO).",
     logo: "/images/cv/cv.webp",
-    coverImage: "/images/cv/cv-imagen1.webp",
-    stack: ["React", "Vite", "Python", "FastAPI", "Claude AI (Haiku)", "Socket.io", "MySQL", "Bootstrap"],
+    coverImage: "/images/cv/dashboard-ia.png",
+    stack: [
+      "React",
+      "JavaScript",
+      "Tailwind CSS",
+      "Vite",
+      "Python",
+      "FastAPI",
+      "Claude AI (Haiku)",
+      "WebSockets",
+      "SQL Server",
+      "JWT SSO",
+      "Docker",
+      "GitHub Actions",
+    ],
     stackUsage: {
       React:
-        "Portal público guiado de postulantes y dashboard de RRHH con filtrado por puesto, estado y vista previa rápida de perfiles.",
+        "Construye las dos aplicaciones web del sistema (React 19): el panel interno de RRHH con dashboard, buscador con IA y visor PDF, y el formulario público de postulación.",
+      JavaScript:
+        "Lenguaje base de ambos portales (React Router v7 y Context API) manejando sesión SSO, reconexión automática de WebSockets y persistencia de filtros de búsqueda.",
+      "Tailwind CSS":
+        "Estilizado completo con Tailwind v4 combinando un diseño oscuro translúcido para el panel de RRHH y una interfaz limpia y adaptable en el portal de candidatos.",
       Vite:
-        "Build liviano y rápido del portal de postulaciones y del tablero interno de reclutamiento.",
+        "Compila ambas aplicaciones web (usando rolldown-vite en el panel admin) directamente hacia las carpetas /admin y /form servidas por FastAPI.",
       Python:
-        "Recepción y procesamiento de CVs en PDF, integración por tokens con la API de IA y exportación de reportes ejecutivos.",
+        "Motor del servidor (Python 3.11) encargado de la API, el antivirus heurístico de PDFs en memoria, los avisos por correo SMTP y la comunicación con Claude AI.",
       FastAPI:
-        "Backend REST que gestiona postulaciones, orquesta el análisis automático con IA y registra la trazabilidad auditable de decisiones.",
+        "Expone rutas públicas y administrativas, corre los análisis de IA en segundo plano sin trabar la página (BackgroundTasks), sirve ambos portales y gestiona WebSockets.",
       "Claude AI (Haiku)":
-        "Procesamiento inteligente de cada currículum en PDF para extraer datos clave, resumir y preclasificar perfiles en segundos.",
-      "Socket.io":
-        "Actualizaciones en tiempo real en el dashboard de RRHH ante nuevas postulaciones o cambios de estado.",
-      MySQL:
-        "Persistencia relacional de candidatos, búsquedas abiertas, resúmenes generados e historial de evaluaciones.",
-      Bootstrap:
-        "Componentes responsivos para el formulario público de postulación, filtros multi-criterio y panel de seguimiento.",
+        "Se conecta directo a la API de Anthropic con formato estructurado forzado (Tool Use): lee PDFs nativos, imágenes y Word para puntuar CVs (0–100), sugerir puestos alternativos y buscar candidatos en lenguaje natural con tope semanal de gasto.",
+      WebSockets:
+        "Sincroniza en vivo a todo el equipo de RRHH: actualiza contadores, resultados de IA sin recargar la página y muestra qué compañeros están viendo el mismo CV en ese instante.",
+      "SQL Server":
+        "Base de datos empresarial en el esquema dedicado cvs que guarda postulaciones, catálogos, evaluaciones IA, registro de costos en USD y los archivos CV directamente en binario.",
+      "JWT SSO":
+        "Reutiliza el inicio de sesión único del portal interno corporativo mediante cookie firmada, valida permisos (admin / cvs_admin) y crea/sincroniza el usuario automáticamente al entrar.",
+      Docker:
+        "Empaqueta el microservicio sobre Python 3.11 + drivers Microsoft ODBC corriendo sin privilegios de administrador (non-root) y orquestado con Docker Compose.",
+      "GitHub Actions":
+        "Compila y publica automáticamente cada nueva versión de la imagen Docker en GitHub Container Registry (ghcr.io) con caché acelerada.",
     },
-    links: [
+    links: [],
+    kpis: [
       {
-        label: "Probar Demo Interactiva",
-        href: "/projects/don-emilio-cvs/index.html",
-        kind: "demo",
+        value: "2 Portales",
+        label: "Público + Panel RRHH",
+        detail:
+          "Formulario abierto para postulantes y consola interna de selección servidos juntos desde un único servidor FastAPI.",
       },
       {
-        label: "Ver Código",
-        href: "https://github.com/lautaromartinez04/Gestor-de-CV",
-        kind: "repo",
+        value: "0–100",
+        label: "Puntaje IA Automático",
+        detail:
+          "Claude AI analiza cada currículum en segundo plano al ingresar o en lotes de hasta 20 perfiles según los requisitos del puesto.",
+      },
+      {
+        value: "6 Estados",
+        label: "Embudo con Auditoría",
+        detail:
+          "Seguimiento completo (Nueva → Destacada / Posible / Entrevistado → Contratado o Descartada) registrando revisor, motivo y reasignaciones.",
+      },
+      {
+        value: "En Vivo",
+        label: "Colaboración y Presupuesto",
+        detail:
+          "Presencia en vivo por CV, antivirus propio de PDFs en memoria y límite semanal automático de gasto IA en dólares.",
       },
     ],
     features: [
       {
-        title: "1. Portal de Postulantes",
+        title: "1. Dashboard de Reclutamiento y Cobertura IA en Tiempo Real",
         description:
-          "Formulario claro y guiado donde los candidatos cargan sus datos y adjuntan su currículum en PDF con validación automática.",
-        images: [{ label: "Portal Público", src: "/images/cv/cv-imagen1.webp" }],
+          "Tablero principal con contadores clicables para los 6 estados de selección (Nuevas, Posibles, Destacadas, Entrevistados, Contratados y Descartadas) y el progreso de análisis IA: porcentaje evaluado, nivel de exigencia activo y gasto semanal en USD. Todo se actualiza solo en vivo por WebSockets.",
+        images: [
+          { label: "Dashboard IA", src: "/images/cv/dashboard-ia.png" },
+        ],
       },
       {
-        title: "2. Dashboard Administrativo de RRHH",
+        title: "2. Asistente IA de Selección en Lenguaje Natural",
         description:
-          "Filtrado ágil por puesto, estado (pendiente, entrevista, rechazado) y fecha con previsualización rápida de perfiles.",
-        images: [{ label: "Panel RRHH", src: "/images/cv/cv-imagen2.webp" }],
+          "Buscador donde RRHH pide candidatos escribiendo normalmente (por ejemplo: 'Busco 6 cajeros para entrevistar' o 'Quiero contratar un repositor'). La IA entiende la intención —excluyendo o priorizando automáticamente a quienes ya tuvieron entrevista—, pre-ordena perfiles en SQL Server y entrega los mejores con porcentaje de afinidad y justificación.",
+        images: [
+          { label: "Buscador IA", src: "/images/cv/asistente-ia.jpg" },
+        ],
       },
       {
-        title: "3. Trazabilidad de Decisiones",
+        title: "3. Gestión de Postulaciones, Filtros y Configuración IA",
         description:
-          "Historial auditable de cambios de estado, responsables y motivos para garantizar transparencia en el proceso.",
-        images: [{ label: "Gestión de Estados", src: "/images/cv/cv-imagen3.webp" }],
+          "Listado con búsqueda tanto sobre datos personales como sobre lo que extrajo la IA (experiencia, habilidades y resumen), filtros por estado, empresa, puesto y recomendación IA, análisis masivo por lotes y panel para regular la exigencia (flexible, equilibrada o exigente), requisitos por puesto y tope semanal en dólares.",
+        images: [
+          { label: "Postulaciones", src: "/images/cv/postulaciones-lista.jpg" },
+        ],
+      },
+      {
+        title: "4. Ficha del Candidato, Reporte IA y Visor PDF con Presencia Live",
+        description:
+          "Reúne datos del postulante, historial de cambios de puesto, visor PDF integrado desde SQL Server y el informe completo de Claude: puntaje 0–100, resumen ejecutivo, fortalezas, alertas a validar, línea de tiempo laboral, sugerencia de puesto alternativo y preguntas recomendadas para la entrevista. Además indica en vivo si otro reclutador está viendo el mismo CV.",
+        images: [
+          { label: "Evaluación IA", src: "/images/cv/evaluacion-ia.jpg" },
+          { label: "Experiencias y Preguntas", src: "/images/cv/experiencias-preguntas.png" },
+          { label: "Visor PDF", src: "/images/cv/visor-pdf.png" },
+        ],
+      },
+      {
+        title: "5. Portal Público de Postulación con Detección por DNI",
+        description:
+          "Formulario abierto y adaptable conectado al catálogo real de empresas y puestos activos. Si un candidato ya se había postulado antes, detecta su DNI para actualizar su puesto y CV sin generar duplicados, revisa la seguridad del PDF en memoria antes de aceptarlo y envía confirmaciones por correo.",
+        isMobile: true,
+        images: [
+          { label: "Portal Candidatos", src: "/images/cv/cv-imagen1.webp" },
+        ],
+      },
+      {
+        title: "6. Administración de Unidades de Negocio y Puestos",
+        description:
+          "Panel para activar, pausar y describir las unidades de negocio y puestos del grupo. Cada requisito cargado acá actualiza al instante las opciones del formulario público y sirve como guía exacta para que Claude AI puntúe y sugiera reasignaciones.",
+        images: [
+          { label: "Unidades de Negocio", src: "/images/cv/unidades-negocio.png" },
+          { label: "Puestos Activos", src: "/images/cv/puestos-unidad.png" },
+        ],
       },
     ],
     architectureSubtitle:
-      "Flujo completo de recepción, clasificación y seguimiento de talento humano.",
+      "Microservicio FastAPI que sirve el formulario público y el panel interno de RRHH, integrando evaluación estructurada con Claude AI, presencia en vivo y guardado seguro en SQL Server.",
     architecture: [
       {
-        tag: "Backend & IA",
-        title: "FastAPI + Claude Haiku Resume Parser",
-        description:
-          "Recepción de adjuntos PDF e integración por tokens con la API de Claude (Haiku) para analizar, resumir y clasificar perfiles de forma rápida y económica, arquitectura replicable a otros módulos del ecosistema.",
-      },
-      {
         tag: "Frontend",
-        title: "React HR Dashboard",
+        title: "Dos Portales React 19 (Público + Panel RRHH)",
         description:
-          "Búsqueda y filtrado multi-criterio orientado a acelerar la revisión diaria del equipo de RRHH.",
+          "Compilados con Vite y Tailwind v4 y entregados directamente por el servidor bajo /form y /admin, con filtros que no se pierden al navegar y visor PDF protegido con credenciales de sesión.",
       },
       {
-        tag: "Datos",
-        title: "MySQL Relacional",
+        tag: "Motor Central",
+        title: "API FastAPI, WebSockets, SSO y Antivirus PDF",
         description:
-          "Persistencia estructurada de postulantes, búsquedas abiertas e historial de evaluaciones.",
+          "Unifica inicio de sesión único corporativo (JWT SSO), clave para rutas públicas, presencia colaborativa en vivo, escáner heurístico de amenazas en PDFs y correos automáticos por SMTP.",
       },
       {
-        tag: "Comunicación",
-        title: "Notificaciones & Reportes",
+        tag: "Inteligencia Artificial",
+        title: "Claude AI Estructurado y Control de Presupuesto",
         description:
-          "Confirmaciones automáticas por correo y exportación ejecutiva para seguimiento interno.",
+          "Se comunica directo con Anthropic forzando salidas estructuradas (Tool Use) para leer PDFs, Word e imágenes en segundo plano, buscar candidatos en 2 fases y frenar consumo si se llega al tope semanal en USD.",
+      },
+      {
+        tag: "Base y Despliegue",
+        title: "SQL Server Binario, Docker Non-Root y CI/CD",
+        description:
+          "Guarda postulaciones, evaluaciones, costos de IA y los propios archivos CV dentro de SQL Server (esquema cvs), empaquetado en contenedor Docker sin permisos root y publicado automáticamente en ghcr.io.",
+      },
+    ],
+    securityProtections: [
+      {
+        badge: "Antivirus PDF",
+        prevents: "Virus, scripts ocultos o ejecutables disfrazados de currículum",
+        description:
+          "Antes de guardar cualquier archivo subido desde internet, un escáner propio en memoria verifica que sea un PDF real y puntúa señales peligrosas (JavaScript embebido, acciones automáticas o ejecutables ocultos) rechazando amenazas sin tocar el disco.",
+        mechanism: "Escáner heurístico en memoria · Magic Bytes",
+      },
+      {
+        badge: "Costos IA",
+        prevents: "Gastos descontrolados en la API de Inteligencia Artificial",
+        description:
+          "Cada evaluación registra los tokens usados y el costo estimado en dólares dentro de SQL Server. Si se alcanza el tope semanal configurado por RRHH, frena nuevos análisis solos y se reinicia cada lunes a las 00:00 hs.",
+        mechanism: "Tope semanal USD · Auditoría ia_usage_log",
+      },
+      {
+        badge: "Colaboración",
+        prevents: "Que dos personas de RRHH evalúen o pisen el mismo CV a la vez",
+        description:
+          "WebSockets muestran en tiempo real un aviso de presencia ('+1 persona viendo') dentro de cada ficha y actualizan cambios de estado o resultados de IA en todas las pantallas abiertas al instante.",
+        mechanism: "Presencia Live · WebSockets bidireccionales",
+      },
+      {
+        badge: "Sin duplicados",
+        prevents: "Tener múltiples currículums repetidos del mismo postulante",
+        description:
+          "El portal público chequea automáticamente el DNI antes de enviar: si la persona ya existe, le permite actualizar puesto, empresa y archivo CV sobre su mismo legajo y dispara una re-evaluación automática.",
+        mechanism: "Detección por DNI · Actualización limpia",
+      },
+      {
+        badge: "Acceso",
+        prevents: "Ingresos no autorizados a datos personales de candidatos",
+        description:
+          "El panel /admin exige sesión corporativa única (JWT SSO) con permisos específicos de reclutamiento, los archivos CV se cargan con token autenticado y el contenedor corre sin privilegios de administrador.",
+        mechanism: "JWT SSO · Permisos cvs_admin · Docker non-root",
+      },
+      {
+        badge: "Transparencia",
+        prevents: "Decisiones de selección sin registro ni criterio consistente",
+        description:
+          "Cada cambio de estado guarda quién decidió y por qué, conserva el historial de reasignaciones entre puestos y utiliza respuestas estructuradas de IA ajustables a 3 niveles de exigencia.",
+        mechanism: "Auditoría de decisiones · Tool Use estructurado",
+      },
+    ],
+    highlights: [
+      {
+        title: "Búsqueda inteligente en 2 fases y control semanal de presupuesto IA",
+        description:
+          "Usa respuestas estructuradas (Tool Use) directo contra Anthropic sin librerías pesadas. Al buscar en lenguaje natural, primero entiende si RRHH quiere entrevistar o contratar, pre-puntúa hasta 55 finalistas en SQL Server y luego justifica la terna final, todo vigilado por un tope semanal en dólares.",
+      },
+      {
+        title: "Antivirus propio para PDFs en memoria + archivos guardados en SQL Server",
+        description:
+          "Valida cada PDF subido al formulario público buscando código JavaScript oculto, acciones automáticas o ejecutables embebidos antes de tocar disco; si pasa el control, se guarda en binario dentro de SQL Server sin depender de carpetas locales.",
+      },
+      {
+        title: "Presencia en vivo por currículum e inicio de sesión único corporativo",
+        description:
+          "Coordina en tiempo real qué reclutadores están mirando cada ficha y notifica apenas termina un análisis de IA en segundo plano, mientras valida el inicio de sesión único del grupo (SSO) sincronizando automáticamente al usuario en la base.",
       },
     ],
   },

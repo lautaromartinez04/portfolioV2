@@ -31,7 +31,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -79,4 +79,12 @@ body {
 
 .hairline-divider {
   border-color: var(--line);
+}
+
+/* En escritorio con mouse fino, oculta el cursor nativo para usar el cursor espacial personalizado */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
 }

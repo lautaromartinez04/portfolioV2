@@ -365,7 +365,11 @@ export function ConstellationStack() {
     return entry;
   });
 
-  const pickClosestStar = (clientX: number, clientY: number) => {
+  const pickClosestStar = (
+    clientX: number,
+    clientY: number,
+    isTouch = false
+  ) => {
     const svg = svgRef.current;
     if (!svg) return null;
     const rect = svg.getBoundingClientRect();
@@ -374,12 +378,13 @@ export function ConstellationStack() {
     setCursorSvg({ x, y });
 
     let closestId: string | null = null;
-    let closestDist = 58;
+    let closestDist = Infinity;
 
     for (const s of positioned) {
       if (s.u < 0.85) continue;
-      const dist = Math.hypot(s.x - x, s.y - y);
-      if (dist < closestDist) {
+      const maxHitRadius = isTouch ? 36 : Math.max(17, s.size * 3.6);
+      const dist = Math.hypot(s.cx - x, s.cy - y);
+      if (dist <= maxHitRadius && dist < closestDist) {
         closestDist = dist;
         closestId = s.id;
       }
@@ -390,14 +395,13 @@ export function ConstellationStack() {
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.pointerType === "touch") return;
-    setActiveId(pickClosestStar(e.clientX, e.clientY));
+    setActiveId(pickClosestStar(e.clientX, e.clientY, false));
   };
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    const hit = pickClosestStar(e.clientX, e.clientY);
-    setActiveId((prev) =>
-      prev === hit && e.pointerType === "touch" ? null : hit
-    );
+    const isTouch = e.pointerType === "touch";
+    const hit = pickClosestStar(e.clientX, e.clientY, isTouch);
+    setActiveId((prev) => (prev === hit && isTouch ? null : hit));
   };
 
   const handlePointerLeave = () => {
@@ -426,40 +430,27 @@ export function ConstellationStack() {
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
+        data-constellation-zone="true"
+        data-star-locked={activeId ? "true" : "false"}
         onPointerMove={handlePointerMove}
         onPointerDown={handlePointerDown}
         onPointerLeave={handlePointerLeave}
-        className="relative block h-auto w-full cursor-crosshair overflow-visible touch-manipulation"
+        className="constellation-cursor-zone relative block h-auto w-full overflow-visible touch-manipulation"
         role="img"
         aria-label="Mapa estelar de tecnologías de Lautaro Martínez"
       >
         <defs>
           <radialGradient id="starHalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#dcecff" stopOpacity="0.92" />
-            <stop offset="38%" stopColor="#7eb2ff" stopOpacity="0.38" />
+            <stop offset="0%" stopColor="#dcecff" stopOpacity="0.54" />
+            <stop offset="40%" stopColor="#7eb2ff" stopOpacity="0.2" />
             <stop offset="100%" stopColor="#7eb2ff" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="starHaloActive" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-            <stop offset="36%" stopColor="#9ec8ff" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="#5b9cff" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="cursorGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#a9ceff" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
+            <stop offset="38%" stopColor="#9ec8ff" stopOpacity="0.34" />
             <stop offset="100%" stopColor="#5b9cff" stopOpacity="0" />
           </radialGradient>
         </defs>
-
-        {/* Halo suave del cursor */}
-        {cursorSvg && (
-          <circle
-            cx={cursorSvg.x}
-            cy={cursorSvg.y}
-            r={58}
-            fill="url(#cursorGlow)"
-            className="pointer-events-none"
-          />
-        )}
 
         {/* Línea magnética del puntero a la estrella enfocada */}
         {cursorSvg && activeStar && (
@@ -588,15 +579,15 @@ export function ConstellationStack() {
             star.size * (isActive || isFlying ? 1.08 : pulse) * landingBoost
           );
           const haloR = round2(
-            baseR * (isActive || isFlying ? 5.6 : star.major ? 4.2 : 3.2)
+            baseR * (isActive || isFlying ? 4.4 : star.major ? 3.4 : 2.7)
           );
           const mainTip = round2(
-            baseR * (isActive || isFlying ? 3.3 : star.major ? 2.6 : 2.1)
+            baseR * (isActive || isFlying ? 3.8 : star.major ? 3.15 : 2.6)
           );
           const diagTip = round2(
-            mainTip * (isActive || isFlying ? 0.58 : star.major ? 0.52 : 0.46)
+            mainTip * (isActive || isFlying ? 0.56 : star.major ? 0.5 : 0.44)
           );
-          const coreR = round2(baseR * 0.42);
+          const coreR = round2(baseR * 0.34);
           const ringR = round2(mainTip * 0.72);
           const zoomScale = isActive ? 1.38 : isNeighbor ? 1.1 : 1;
           const labelOpacity = round2(
@@ -685,7 +676,7 @@ export function ConstellationStack() {
 
                 {/* Rayos secundarios diagonales (45°) */}
                 <path
-                  d={buildStarPath(diagTip, 0.18)}
+                  d={buildStarPath(diagTip, 0.14)}
                   transform="rotate(45)"
                   fill={
                     isActive || isFlying
@@ -695,19 +686,19 @@ export function ConstellationStack() {
                       : "#7eb2ff"
                   }
                   opacity={
-                    isActive || isFlying ? 0.85 : star.major ? 0.65 : 0.48
+                    isActive || isFlying ? 0.9 : star.major ? 0.72 : 0.55
                   }
                 />
 
                 {/* Estrella principal de 4 puntas afinadas (✦) */}
                 <path
-                  d={buildStarPath(mainTip, 0.19)}
+                  d={buildStarPath(mainTip, 0.15)}
                   fill={
                     isActive || isFlying
                       ? "#ffffff"
                       : isLit || star.major
-                      ? "#eef6ff"
-                      : "#b6d4ff"
+                      ? "#f0f7ff"
+                      : "#c0dbff"
                   }
                 />
 
@@ -759,7 +750,7 @@ export function ConstellationStack() {
           {activeStar ? (
             <>
               <span className="text-[var(--accent-bright)]">
-                {activeStar.bayer} · {activeStar.label}
+                {activeStar.label}
               </span>{" "}
               <span className="text-[var(--accent)]">[{activeStar.zone}]</span>
               {relatedLabels ? ` — ${relatedLabels}` : ""}
