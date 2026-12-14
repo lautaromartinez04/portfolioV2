@@ -21,6 +21,13 @@ const H = 520;
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Traza una estrella celeste de 4 puntas afinadas con curvas cúbicas */
+function buildStarPath(outerR: number, waistRatio = 0.2): string {
+  const o = round2(outerR);
+  const k = round2(outerR * waistRatio);
+  return `M 0 ${-o} C 0 ${-k} ${k} 0 ${o} 0 C ${k} 0 0 ${k} 0 ${o} C 0 ${k} ${-k} 0 ${-o} 0 C ${-k} 0 0 ${-k} 0 ${-o} Z`;
+}
+
 // Constelación amplia y espaciada sobre un lienzo abierto (760×520)
 const STARS: StarNode[] = [
   // ── CORONA SUPERIOR: WORKFLOW & SERVER
@@ -133,6 +140,122 @@ for (const [a, b] of EDGES) {
   ADJACENCY.get(b)?.add(a);
 }
 
+// Orden de llegada por oleadas: primero estrellas principales (major) desde el núcleo,
+// después las ramificaciones expandiéndose nivel por nivel (BFS), y una vez que
+// aterrizan TODAS, las conexiones se encienden en cascada desde la más principal a la menos
+const FLIGHT_DUR = 0.54;
+
+const { LAUNCH_TIMES, EDGE_SCHEDULES } = (() => {
+  const depthById = new Map<string, number>();
+  const primarySeeds = STARS.filter((s) => s.major).sort(
+    (a, b) =>
+      b.size - a.size ||
+      (ADJACENCY.get(b.id)?.size ?? 0) - (ADJACENCY.get(a.id)?.size ?? 0)
+  );
+
+  const bfsQueue: string[] = [];
+  for (const seed of primarySeeds) {
+    depthById.set(seed.id, 0);
+    bfsQueue.push(seed.id);
+  }
+  while (bfsQueue.length > 0) {
+    const curr = bfsQueue.shift()!;
+    const currDepth = depthById.get(curr) ?? 0;
+    for (const next of ADJACENCY.get(curr) ?? []) {
+      if (!depthById.has(next)) {
+        depthById.set(next, currDepth + 1);
+        bfsQueue.push(next);
+      }
+    }
+  }
+  for (const s of STARS) {
+    if (!depthById.has(s.id)) depthById.set(s.id, 1);
+  }
+
+  const times = new Map<string, number>();
+  const rankById = new Map<string, number>();
+  const primaryStagger = 0.055;
+  const branchStagger = 0.048;
+  let cursorTime = 0.05;
+  let rankCounter = 0;
+
+  // Oleada 0: estrellas principales
+  primarySeeds.forEach((s, i) => {
+    times.set(s.id, round2(cursorTime + i * primaryStagger));
+    rankById.set(s.id, rankCounter++);
+  });
+  cursorTime +=
+    Math.max(0, primarySeeds.length - 1) * primaryStagger + 0.34;
+
+  // Oleadas 1..N: ramificaciones saliendo desde las principales
+  const branchStars = STARS.filter((s) => (depthById.get(s.id) ?? 0) > 0).sort(
+    (a, b) => {
+      const da = depthById.get(a.id) ?? 1;
+      const db = depthById.get(b.id) ?? 1;
+      if (da !== db) return da - db;
+      return (
+        (ADJACENCY.get(b.id)?.size ?? 0) - (ADJACENCY.get(a.id)?.size ?? 0)
+      );
+    }
+  );
+
+  let prevDepth = 1;
+  branchStars.forEach((s, i) => {
+    const d = depthById.get(s.id) ?? 1;
+    if (d > prevDepth) {
+      cursorTime += 0.08;
+      prevDepth = d;
+    }
+    times.set(s.id, round2(cursorTime + i * branchStagger));
+    rankById.set(s.id, rankCounter++);
+  });
+
+  // Esperar a que aterricen TODAS las estrellas antes de empezar a conectar
+  let allLandedAt = FLIGHT_DUR;
+  for (const t of times.values()) {
+    const land = t + FLIGHT_DUR;
+    if (land > allLandedAt) allLandedAt = land;
+  }
+
+  const orderedEdges = EDGES.map(([a, b]) => {
+    const ra = rankById.get(a) ?? 999;
+    const rb = rankById.get(b) ?? 999;
+    const originId = ra <= rb ? a : b;
+    const targetId = ra <= rb ? b : a;
+    return {
+      fromId: a,
+      toId: b,
+      originId,
+      targetId,
+      originDepth: depthById.get(originId) ?? 0,
+      targetDepth: depthById.get(targetId) ?? 0,
+      originRank: Math.min(ra, rb),
+      targetRank: Math.max(ra, rb),
+    };
+  }).sort((x, y) => {
+    if (x.originDepth !== y.originDepth) return x.originDepth - y.originDepth;
+    if (x.targetDepth !== y.targetDepth) return x.targetDepth - y.targetDepth;
+    if (x.originRank !== y.originRank) return x.originRank - y.originRank;
+    return x.targetRank - y.targetRank;
+  });
+
+  const edgeSchedules = new Map<
+    string,
+    { startAt: number; originId: string; targetId: string }
+  >();
+  const connectBase = allLandedAt + 0.12;
+  const edgeStagger = 0.032;
+  orderedEdges.forEach((e, i) => {
+    edgeSchedules.set(`${e.fromId}-${e.toId}`, {
+      startAt: round2(connectBase + i * edgeStagger),
+      originId: e.originId,
+      targetId: e.targetId,
+    });
+  });
+
+  return { LAUNCH_TIMES: times, EDGE_SCHEDULES: edgeSchedules };
+})();
+
 export function ConstellationStack() {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [time, setTime] = useState(0);
@@ -143,7 +266,10 @@ export function ConstellationStack() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches) return;
+    if (reducedMotion.matches) {
+      setTime(10);
+      return;
+    }
 
     let rafId = 0;
     const start = performance.now();
@@ -157,11 +283,84 @@ export function ConstellationStack() {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  const nodesMap = new Map<string, StarNode & { cx: number; cy: number }>();
-  const positioned = STARS.map((s) => {
-    const cx = round2(s.x + Math.sin(time * 0.6 + s.phase) * 1.2);
-    const cy = round2(s.y + Math.cos(time * 0.5 + s.phase * 1.2) * 1.2);
-    const entry = { ...s, cx, cy };
+  const flightDur = FLIGHT_DUR;
+
+  type PositionedStar = StarNode & {
+    cx: number;
+    cy: number;
+    launched: boolean;
+    u: number;
+    landAt: number;
+    sinceLand: number;
+    tail: {
+      outerPath: string;
+      innerPath: string;
+      alpha: number;
+    } | null;
+  };
+
+  const nodesMap = new Map<string, PositionedStar>();
+  const positioned: PositionedStar[] = STARS.map((s, idx) => {
+    const launchAt = LAUNCH_TIMES.get(s.id) ?? 0.05 + idx * 0.05;
+    const landAt = launchAt + flightDur;
+    const launched = time >= launchAt;
+    const u = Math.max(0, Math.min(1, (time - launchAt) / flightDur));
+    const sinceLand = time - landAt;
+
+    const tx = s.x + Math.sin(time * 0.6 + s.phase) * 1.2;
+    const ty = s.y + Math.cos(time * 0.5 + s.phase * 1.2) * 1.2;
+
+    const angle = -0.56 + Math.sin(s.phase * 3.1) * 0.16;
+    const dist = 280 + (idx % 3) * 48;
+    const startX = s.x + Math.cos(angle) * dist;
+    const startY = s.y + Math.sin(angle) * dist;
+
+    let cx = round2(tx);
+    let cy = round2(ty);
+    let tail: PositionedStar["tail"] = null;
+
+    if (u < 1) {
+      const eased = 1 - Math.pow(1 - u, 3.6);
+      cx = round2(startX + (tx - startX) * eased);
+      cy = round2(startY + (ty - startY) * eased);
+
+      if (launched) {
+        const uTail = Math.max(0, u - 0.26);
+        const easedTail = 1 - Math.pow(1 - uTail, 3.6);
+        const tailX = round2(startX + (tx - startX) * easedTail);
+        const tailY = round2(startY + (ty - startY) * easedTail);
+        const tailLen = Math.hypot(tailX - cx, tailY - cy);
+
+        if (tailLen > 1.5) {
+          const vx = (tailX - cx) / tailLen;
+          const vy = (tailY - cy) / tailLen;
+          const px = -vy;
+          const py = vx;
+          const midX = round2(cx + vx * tailLen * 0.62);
+          const midY = round2(cy + vy * tailLen * 0.62);
+          const alpha = round2(
+            Math.min(1, Math.sin(u * Math.PI) * 0.95 + (1 - u) * 0.25)
+          );
+
+          tail = {
+            outerPath: `M ${round2(cx + px * 3.3)} ${round2(cy + py * 3.3)} L ${tailX} ${tailY} L ${round2(cx - px * 3.3)} ${round2(cy - py * 3.3)} Z`,
+            innerPath: `M ${round2(cx + px * 1.25)} ${round2(cy + py * 1.25)} L ${midX} ${midY} L ${round2(cx - px * 1.25)} ${round2(cy - py * 1.25)} Z`,
+            alpha,
+          };
+        }
+      }
+    }
+
+    const entry: PositionedStar = {
+      ...s,
+      cx,
+      cy,
+      launched,
+      u,
+      landAt,
+      sinceLand,
+      tail,
+    };
     nodesMap.set(s.id, entry);
     return entry;
   });
@@ -177,7 +376,8 @@ export function ConstellationStack() {
     let closestId: string | null = null;
     let closestDist = 58;
 
-    for (const s of STARS) {
+    for (const s of positioned) {
+      if (s.u < 0.85) continue;
       const dist = Math.hypot(s.x - x, s.y - y);
       if (dist < closestDist) {
         closestDist = dist;
@@ -282,11 +482,10 @@ export function ConstellationStack() {
             0.2 + 0.34 * Math.abs(Math.sin(time * 0.8 + idx * 1.8))
           );
           return (
-            <circle
+            <path
               key={idx}
-              cx={d.x}
-              cy={d.y}
-              r={d.r}
+              d={buildStarPath(d.r * 3.1, 0.2)}
+              transform={`translate(${d.x} ${d.y})`}
               fill="#c2dcff"
               opacity={twinkle}
               className="pointer-events-none"
@@ -294,11 +493,23 @@ export function ConstellationStack() {
           );
         })}
 
-        {/* Conexiones */}
+        {/* Conexiones (esperan a que lleguen todas y se tejen desde la más principal hacia las menos principales) */}
         {EDGES.map(([fromId, toId]) => {
-          const a = nodesMap.get(fromId);
-          const b = nodesMap.get(toId);
-          if (!a || !b) return null;
+          const schedule = EDGE_SCHEDULES.get(`${fromId}-${toId}`);
+          if (!schedule) return null;
+          const origin = nodesMap.get(schedule.originId);
+          const target = nodesMap.get(schedule.targetId);
+          if (!origin || !target) return null;
+
+          const edgeP = Math.max(
+            0,
+            Math.min(1, (time - schedule.startAt) / 0.26)
+          );
+          if (edgeP <= 0) return null;
+
+          const edgeEased = 1 - Math.pow(1 - edgeP, 3);
+          const x2 = round2(origin.cx + (target.cx - origin.cx) * edgeEased);
+          const y2 = round2(origin.cy + (target.cy - origin.cy) * edgeEased);
 
           const isConnected =
             activeId !== null && (fromId === activeId || toId === activeId);
@@ -307,20 +518,25 @@ export function ConstellationStack() {
             (fromId === "git" || fromId === "github") &&
             toId !== "github" &&
             toId !== "docker";
+          const baseOpacity = isConnected
+            ? 0.94
+            : isDimmed
+            ? 0.08
+            : isWorkflow
+            ? 0.24
+            : 0.34;
 
           return (
             <line
               key={`${fromId}-${toId}`}
-              x1={a.cx}
-              y1={a.cy}
-              x2={b.cx}
-              y2={b.cy}
+              x1={origin.cx}
+              y1={origin.cy}
+              x2={x2}
+              y2={y2}
               stroke={isConnected ? "#dcecff" : "#7eb2ff"}
               strokeWidth={isConnected ? 1.75 : 0.95}
               strokeDasharray={isWorkflow && !isConnected ? "4 5" : undefined}
-              strokeOpacity={
-                isConnected ? 0.94 : isDimmed ? 0.08 : isWorkflow ? 0.24 : 0.34
-              }
+              strokeOpacity={round2(baseOpacity * edgeEased)}
               className="pointer-events-none"
               style={{
                 transition:
@@ -330,41 +546,85 @@ export function ConstellationStack() {
           );
         })}
 
-        {/* Estrellas */}
+        {/* Estelas luminosas de estrellas fugaces en vuelo */}
+        {positioned.map((star) =>
+          star.tail ? (
+            <g key={`tail-${star.id}`} className="pointer-events-none">
+              <path
+                d={star.tail.outerPath}
+                fill="#7eb2ff"
+                opacity={round2(star.tail.alpha * 0.48)}
+              />
+              <path
+                d={star.tail.innerPath}
+                fill="#ffffff"
+                opacity={round2(star.tail.alpha * 0.9)}
+              />
+            </g>
+          ) : null
+        )}
+
+        {/* Estrellas con llegada fugaz */}
         {positioned.map((star) => {
-          const isActive = activeId === star.id;
-          const isNeighbor = neighbors?.has(star.id) ?? false;
-          const isLit = isActive || isNeighbor;
-          const isDimmed = activeId !== null && !isLit;
+          if (!star.launched) return null;
 
-          const pulse = 1 + Math.sin(time * 1.45 + star.phase) * 0.1;
-          const r = round2(
-            star.size * (isActive ? 1.44 : isNeighbor ? 1.18 : pulse)
+          const isFlying = star.u < 1;
+          const isActive = !isFlying && activeId === star.id;
+          const isNeighbor = !isFlying && (neighbors?.has(star.id) ?? false);
+          const isLit = isActive || isNeighbor || isFlying;
+          const isDimmed = !isFlying && activeId !== null && !isLit;
+
+          const landingFlash =
+            star.sinceLand >= 0 && star.sinceLand <= 0.48
+              ? star.sinceLand / 0.48
+              : null;
+          const landingBoost =
+            landingFlash !== null
+              ? 1 + Math.sin(landingFlash * Math.PI) * 0.26
+              : 1;
+
+          const pulse = 1 + Math.sin(time * 1.45 + star.phase) * 0.08;
+          const baseR = round2(
+            star.size * (isActive || isFlying ? 1.08 : pulse) * landingBoost
           );
-          const haloR = round2(r * (isActive ? 5.8 : star.major ? 4.4 : 3.4));
-          const flare = round2(r * (isActive ? 4.0 : star.major ? 2.7 : 1.9));
+          const haloR = round2(
+            baseR * (isActive || isFlying ? 5.6 : star.major ? 4.2 : 3.2)
+          );
+          const mainTip = round2(
+            baseR * (isActive || isFlying ? 3.3 : star.major ? 2.6 : 2.1)
+          );
+          const diagTip = round2(
+            mainTip * (isActive || isFlying ? 0.58 : star.major ? 0.52 : 0.46)
+          );
+          const coreR = round2(baseR * 0.42);
+          const ringR = round2(mainTip * 0.72);
+          const zoomScale = isActive ? 1.38 : isNeighbor ? 1.1 : 1;
+          const labelOpacity = round2(
+            Math.max(0, Math.min(1, (star.u - 0.72) / 0.28))
+          );
 
+          const clearance = round2(star.size * (star.major ? 2.65 : 2.15));
           const labelOffset =
             star.labelPos === "top"
               ? {
                   dx: 0,
-                  dy: round2(-(r + 13)),
+                  dy: round2(-(clearance + 9)),
                   anchor: star.labelAnchor ?? ("middle" as const),
                 }
               : star.labelPos === "bottom"
               ? {
                   dx: 0,
-                  dy: round2(r + 20),
+                  dy: round2(clearance + 17),
                   anchor: star.labelAnchor ?? ("middle" as const),
                 }
               : star.labelPos === "left"
               ? {
-                  dx: round2(-(r + 13)),
+                  dx: round2(-(clearance + 9)),
                   dy: 4,
                   anchor: star.labelAnchor ?? ("end" as const),
                 }
               : {
-                  dx: round2(r + 13),
+                  dx: round2(clearance + 9),
                   dy: 4,
                   anchor: star.labelAnchor ?? ("start" as const),
                 };
@@ -372,76 +632,122 @@ export function ConstellationStack() {
           return (
             <g
               key={star.id}
+              transform={`translate(${star.cx} ${star.cy})`}
               className="pointer-events-none"
               style={{
                 opacity: isDimmed ? 0.24 : 1,
                 transition: "opacity 180ms ease",
               }}
             >
-              <circle
-                cx={star.cx}
-                cy={star.cy}
-                r={haloR}
-                fill={isActive ? "url(#starHaloActive)" : "url(#starHalo)"}
-              />
-
-              <path
-                d={`M ${round2(star.cx - flare)} ${star.cy} L ${round2(star.cx + flare)} ${star.cy} M ${star.cx} ${round2(star.cy - flare)} L ${star.cx} ${round2(star.cy + flare)}`}
-                stroke={isActive ? "#ffffff" : "#c2dcff"}
-                strokeWidth={isActive ? 1.3 : 0.8}
-                strokeOpacity={isActive ? 0.95 : star.major ? 0.65 : 0.4}
-              />
-
-              {isActive && (
-                <circle
-                  cx={star.cx}
-                  cy={star.cy}
-                  r={round2(r + 9)}
-                  fill="none"
-                  stroke="#c2dcff"
-                  strokeWidth="1"
-                  strokeDasharray="3 4"
-                  opacity="0.9"
-                />
-              )}
-
-              <circle
-                cx={star.cx}
-                cy={star.cy}
-                r={r}
-                fill={
-                  isActive
-                    ? "#ffffff"
-                    : isLit || star.major
-                    ? "#e8f3ff"
-                    : "#9ec4ff"
-                }
-              />
-
-              <text
-                x={round2(star.cx + labelOffset.dx)}
-                y={round2(star.cy + labelOffset.dy)}
-                textAnchor={labelOffset.anchor}
-                fill={
-                  isActive
-                    ? "#ffffff"
-                    : isNeighbor
-                    ? "#d9ebff"
-                    : star.major
-                    ? "#cfe4ff"
-                    : "#92b2e2"
-                }
-                fontSize={isActive ? "14" : star.major ? "13" : "12"}
-                fontFamily="var(--font-mono), monospace"
-                fontWeight={isActive || star.major ? "500" : "400"}
-                letterSpacing="0.02em"
+              <g
                 style={{
-                  textShadow: "0 2px 10px rgba(3, 5, 16, 0.96)",
-                  transition: "fill 180ms ease",
+                  transformOrigin: "0px 0px",
+                  transform: `scale(${zoomScale})`,
+                  transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
               >
-                {star.label}
-              </text>
+                <circle
+                  cx={0}
+                  cy={0}
+                  r={haloR}
+                  fill={
+                    isActive || isFlying
+                      ? "url(#starHaloActive)"
+                      : "url(#starHalo)"
+                  }
+                />
+
+                {/* Onda de luz al aterrizar como estrella fugaz */}
+                {landingFlash !== null && (
+                  <circle
+                    cx={0}
+                    cy={0}
+                    r={round2(6 + landingFlash * 22)}
+                    fill="none"
+                    stroke="#dcecff"
+                    strokeWidth="0.9"
+                    opacity={round2((1 - landingFlash) * 0.6)}
+                  />
+                )}
+
+                {isActive && (
+                  <circle
+                    cx={0}
+                    cy={0}
+                    r={ringR}
+                    fill="none"
+                    stroke="#b8d6ff"
+                    strokeWidth="0.75"
+                    strokeDasharray="2.5 3.5"
+                    opacity="0.55"
+                  />
+                )}
+
+                {/* Rayos secundarios diagonales (45°) */}
+                <path
+                  d={buildStarPath(diagTip, 0.18)}
+                  transform="rotate(45)"
+                  fill={
+                    isActive || isFlying
+                      ? "#dcecff"
+                      : isLit || star.major
+                      ? "#a9ceff"
+                      : "#7eb2ff"
+                  }
+                  opacity={
+                    isActive || isFlying ? 0.85 : star.major ? 0.65 : 0.48
+                  }
+                />
+
+                {/* Estrella principal de 4 puntas afinadas (✦) */}
+                <path
+                  d={buildStarPath(mainTip, 0.19)}
+                  fill={
+                    isActive || isFlying
+                      ? "#ffffff"
+                      : isLit || star.major
+                      ? "#eef6ff"
+                      : "#b6d4ff"
+                  }
+                />
+
+                {/* Núcleo incandescente central */}
+                <circle
+                  cx={0}
+                  cy={0}
+                  r={coreR}
+                  fill="#ffffff"
+                  opacity={isActive || isFlying ? 1 : 0.92}
+                />
+
+                {labelOpacity > 0 && (
+                  <text
+                    x={labelOffset.dx}
+                    y={labelOffset.dy}
+                    textAnchor={labelOffset.anchor}
+                    opacity={labelOpacity}
+                    fill={
+                      isActive
+                        ? "#ffffff"
+                        : isNeighbor
+                        ? "#d9ebff"
+                        : star.major
+                        ? "#cfe4ff"
+                        : "#92b2e2"
+                    }
+                    fontSize={star.major ? "13" : "12"}
+                    fontFamily="var(--font-mono), monospace"
+                    fontWeight={isActive || star.major ? "500" : "400"}
+                    letterSpacing="0.02em"
+                    style={{
+                      textShadow: "0 2px 10px rgba(3, 5, 16, 0.96)",
+                      transition: "fill 180ms ease",
+                    }}
+                  >
+                    {star.label}
+                  </text>
+                )}
+              </g>
             </g>
           );
         })}

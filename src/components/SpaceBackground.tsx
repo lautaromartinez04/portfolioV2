@@ -266,6 +266,54 @@ export function SpaceBackground() {
       ctx.restore();
     };
 
+    const drawFourPointStar = (
+      cx: number,
+      cy: number,
+      outerR: number,
+      waistRatio: number,
+      rotation = 0
+    ) => {
+      const k = outerR * waistRatio;
+      if (rotation !== 0) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotation);
+        ctx.beginPath();
+        ctx.moveTo(0, -outerR);
+        ctx.bezierCurveTo(0, -k, k, 0, outerR, 0);
+        ctx.bezierCurveTo(k, 0, 0, k, 0, outerR);
+        ctx.bezierCurveTo(0, k, -k, 0, -outerR, 0);
+        ctx.bezierCurveTo(-k, 0, 0, -k, 0, -outerR);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        ctx.bezierCurveTo(cx, cy - k, cx + k, cy, cx + outerR, cy);
+        ctx.bezierCurveTo(cx + k, cy, cx, cy + k, cx, cy + outerR);
+        ctx.bezierCurveTo(cx, cy + k, cx - k, cy, cx - outerR, cy);
+        ctx.bezierCurveTo(cx - k, cy, cx, cy - k, cx, cy - outerR);
+        ctx.closePath();
+        ctx.fill();
+      }
+    };
+
+    const drawMiniStar = (cx: number, cy: number, outerR: number) => {
+      const inner = outerR * 0.28;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      ctx.lineTo(cx + inner, cy - inner);
+      ctx.lineTo(cx + outerR, cy);
+      ctx.lineTo(cx + inner, cy + inner);
+      ctx.lineTo(cx, cy + outerR);
+      ctx.lineTo(cx - inner, cy + inner);
+      ctx.lineTo(cx - outerR, cy);
+      ctx.lineTo(cx - inner, cy - inner);
+      ctx.closePath();
+      ctx.fill();
+    };
+
     const drawStars = (nowSec: number, dt: number) => {
       const animate = !reducedMotion.matches;
 
@@ -292,31 +340,39 @@ export function SpaceBackground() {
         const [r, g, b] = s.color;
 
         if (s.glow) {
+          // Halo luminoso suave
           const halo = ctx.createRadialGradient(x, y, 0, x, y, s.radius * 5.2);
-          halo.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha * 0.52})`);
+          halo.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha * 0.5})`);
           halo.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
           ctx.fillStyle = halo;
           ctx.beginPath();
           ctx.arc(x, y, s.radius * 5.2, 0, Math.PI * 2);
           ctx.fill();
-        }
 
-        if (s.sparkle) {
-          const arm = s.radius * 4.6;
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.38})`;
-          ctx.lineWidth = 0.75;
+          // Estrella de 8 puntas afinadas (rayos diagonales + 4 puntas principales)
+          const mainTip = s.radius * (s.sparkle ? 4.5 : 3.4);
+          const diagTip = mainTip * 0.52;
+
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.58})`;
+          drawFourPointStar(x, y, diagTip, 0.18, Math.PI / 4);
+
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          drawFourPointStar(x, y, mainTip, 0.19);
+
+          // Núcleo blanco brillante
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha * 1.05)})`;
           ctx.beginPath();
-          ctx.moveTo(x - arm, y);
-          ctx.lineTo(x + arm, y);
-          ctx.moveTo(x, y - arm);
-          ctx.lineTo(x, y + arm);
-          ctx.stroke();
+          ctx.arc(x, y, s.radius * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (s.radius >= 0.85) {
+          // Estrellas medianas con silueta limpia de 4 puntas (✦)
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          drawFourPointStar(x, y, s.radius * 2.45, 0.21);
+        } else {
+          // Estrellitas lejanas en forma de destello pequeño de 4 puntas
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          drawMiniStar(x, y, s.radius * 2.1);
         }
-
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(x, y, s.radius, 0, Math.PI * 2);
-        ctx.fill();
       }
     };
 
@@ -356,6 +412,10 @@ export function SpaceBackground() {
         ctx.moveTo(m.x, m.y);
         ctx.lineTo(tx, ty);
         ctx.stroke();
+
+        // Pequeña estrella brillante en la punta de la estrella fugaz
+        ctx.fillStyle = `rgba(255, 250, 255, ${0.95 * fade})`;
+        drawFourPointStar(m.x, m.y, 4.2, 0.2);
       }
     };
 

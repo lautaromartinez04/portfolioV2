@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { Project, ProjectFeature } from "@/data/portfolio";
+import { ProjectConstellation } from "@/components/ProjectConstellation";
 
 interface LightboxState {
   src: string;
@@ -157,80 +158,85 @@ export function ProjectDetailView({
       </Link>
 
       {/* Hero del proyecto */}
-      <section className="mt-8 border-b border-[var(--line)] pb-12">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-[var(--line)] bg-[#060b1c]/80 p-2">
-            <img
-              src={project.logo}
-              alt={project.title}
-              className="h-full w-full object-contain"
-            />
-          </div>
-          <span className="rounded-full border border-[var(--line-strong)] bg-[var(--accent)]/10 px-3 py-1 font-mono text-xs text-[var(--accent-bright)]">
-            {project.category}
-          </span>
-          <span className="font-mono text-xs text-[var(--muted)]">
-            {project.client}
-          </span>
-          {project.badge && (
-            <span className="rounded-full border border-[var(--line)] px-3 py-1 font-mono text-xs text-[var(--muted)]">
-              {project.badge}
+      <section className="mt-8 grid items-start gap-10 border-b border-[var(--line)] pb-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12">
+        <div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-[var(--line)] bg-[#060b1c]/80 p-2">
+              <img
+                src={project.logo}
+                alt={project.title}
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <span className="rounded-full border border-[var(--line-strong)] bg-[var(--accent)]/10 px-3 py-1 font-mono text-xs text-[var(--accent-bright)]">
+              {project.category}
             </span>
+            <span className="font-mono text-xs text-[var(--muted)]">
+              {project.client}
+            </span>
+            {project.badge && (
+              <span className="rounded-full border border-[var(--line)] px-3 py-1 font-mono text-xs text-[var(--muted)]">
+                {project.badge}
+              </span>
+            )}
+          </div>
+
+          <h1 className="mt-6 font-display text-4xl leading-[1.02] font-bold tracking-tight text-[var(--text)] sm:text-5xl">
+            {project.title}
+          </h1>
+          <p className="mt-3 font-display text-lg font-medium text-[var(--accent-bright)] md:text-xl">
+            {project.subtitle}
+          </p>
+          <p className="mt-6 text-base leading-relaxed text-[var(--text)]/88 md:text-lg">
+            {project.heroDescription}
+          </p>
+
+          {/* Links */}
+          {project.links.length > 0 && (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {project.links.map((link) => {
+                const isPrimary = link.kind === "live" || link.kind === "demo";
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={
+                      isPrimary
+                        ? "inline-flex items-center gap-2 rounded-full bg-[var(--accent-bright)] px-5 py-2.5 text-sm font-semibold text-[#050a18] transition-all hover:bg-white"
+                        : "inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-bright)]"
+                    }
+                  >
+                    {link.kind === "demo" ? (
+                      <Play className="h-4 w-4" />
+                    ) : link.kind === "repo" ? (
+                      <Code2 className="h-4 w-4" />
+                    ) : (
+                      <ExternalLink className="h-4 w-4" />
+                    )}
+                    {link.label}
+                  </a>
+                );
+              })}
+            </div>
           )}
         </div>
 
-        <h1 className="mt-6 font-display text-4xl leading-[1.02] font-bold tracking-tight text-[var(--text)] sm:text-5xl md:text-6xl">
-          {project.title}
-        </h1>
-        <p className="mt-3 font-display text-lg font-medium text-[var(--accent-bright)] md:text-xl">
-          {project.subtitle}
-        </p>
-        <p className="mt-6 max-w-3xl text-base leading-relaxed text-[var(--text)]/88 md:text-lg">
-          {project.heroDescription}
-        </p>
-
-        {/* Stack */}
-        <div className="mt-7 flex flex-wrap gap-2">
-          {project.stack.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-lg border border-[var(--line)] bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-[var(--text)]/90"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-
-        {/* Links */}
-        {project.links.length > 0 && (
-          <div className="mt-8 flex flex-wrap gap-3">
-            {project.links.map((link) => {
-              const isPrimary = link.kind === "live" || link.kind === "demo";
-              return (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={
-                    isPrimary
-                      ? "inline-flex items-center gap-2 rounded-full bg-[var(--accent-bright)] px-5 py-2.5 text-sm font-semibold text-[#050a18] transition-all hover:bg-white"
-                      : "inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-bright)]"
-                  }
-                >
-                  {link.kind === "demo" ? (
-                    <Play className="h-4 w-4" />
-                  ) : link.kind === "repo" ? (
-                    <Code2 className="h-4 w-4" />
-                  ) : (
-                    <ExternalLink className="h-4 w-4" />
-                  )}
-                  {link.label}
-                </a>
-              );
-            })}
-          </div>
-        )}
+        {/* Constelación interactiva del stack a la derecha */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full"
+        >
+          <ProjectConstellation
+            stack={project.stack}
+            stackUsage={project.stackUsage}
+            projectTitle={project.title}
+            projectSlug={project.slug}
+          />
+        </motion.div>
       </section>
 
       {/* KPIs */}

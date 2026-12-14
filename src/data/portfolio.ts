@@ -45,6 +45,7 @@ export interface Project {
   logo: string;
   coverImage: string;
   stack: string[];
+  stackUsage?: Record<string, string>;
   links: ProjectLink[];
   kpis?: ProjectKPI[];
   features: ProjectFeature[];
@@ -240,6 +241,28 @@ export const PROJECTS: Project[] = [
       "WebSockets",
       "Firebase",
     ],
+    stackUsage: {
+      Python:
+        "Motor de parsing de PDFs con PyMuPDF que analiza cada liquidación por CUIL/DNI y fracciona los recibos individuales en milisegundos.",
+      FastAPI:
+        "API REST asíncrona que gestiona la distribución masiva de recibos, firma electrónica con auditoría SHA-256 (Ley 25.506) y el sistema de tickets.",
+      "Next.js":
+        "Portal web administrativo de RRHH con dashboard de métricas en vivo, seguimiento de firmas, gestión de tickets y revocación remota de dispositivos.",
+      "React Native":
+        "App móvil nativa utilizada por los 180 empleados para consultar recibos, firmar en lienzo táctil con biometría y cargar solicitudes de RRHH.",
+      Expo:
+        "Compilación nativa con Expo SDK 54, almacenamiento cifrado en SecureStore, Hardware Binding por dispositivo y publicación en Play Store.",
+      TypeScript:
+        "Tipado estricto compartido entre el portal administrativo de RRHH y la aplicación móvil nativa para mayor seguridad en producción.",
+      "SQL Server":
+        "Base de datos corporativa que persiste la nómina, recibos firmados, pistas de auditoría UTC y vinculación única de hardware.",
+      Docker:
+        "Contenedorización multi-stage para desplegar la API y los servicios de la plataforma de forma unificada y reproducible.",
+      WebSockets:
+        "Actualización en tiempo real del estado de firma de la nómina, tickets entrantes y eventos de seguridad en el panel de RRHH.",
+      Firebase:
+        "Notificaciones push vía Firebase Cloud Messaging (FCM) para avisar a cada empleado al instante cuando tiene un nuevo recibo o respuesta de ticket.",
+    },
     links: [],
     kpis: [
       {
@@ -367,6 +390,28 @@ export const PROJECTS: Project[] = [
       "GitHub Actions",
       "JWT SSO",
     ],
+    stackUsage: {
+      React:
+        "Construcción de las 4 SPAs en producción (Hub/Admin, Don Emilio, Duy Amis y Grupo Mharnes) con sus paneles autogestionables.",
+      TypeScript:
+        "Tipado estático para catálogos, horarios por sucursal, geolocalización de puntos de venta, moderación y bandeja centralizada de contactos.",
+      "Tailwind CSS":
+        "Sistema de diseño responsivo adaptado a la identidad visual de cada marca dentro del ecosistema corporativo.",
+      Vite:
+        "Build optimizado de los 4 frontends React que se embeben y sirven directamente desde el backend sin fricción de CORS.",
+      Python:
+        "Lenguaje base de la SuperApi (Python 3.11) con validación Pydantic v2, envío de correos SMTP TLS y aprovisionamiento JIT de usuarios.",
+      FastAPI:
+        "Backend asíncrono con Uvicorn y caché en memoria (fastapi-cache2) que unifica la API REST y la entrega de las 4 SPAs.",
+      "SQL Server":
+        "Persistencia multiesquema (wde, wda, wmh y cvs) mediante SQLAlchemy 2.0 y driver nativo msodbcsql17 con DDL autoverificado.",
+      Docker:
+        "Imagen multi-stage (Node 20 + Python 3.11) desplegada con Docker Compose y healthchecks en VPS para servir todo el monorepo.",
+      "GitHub Actions":
+        "Pipeline CI/CD que compila las 4 apps, construye la imagen Docker, la publica en GHCR y automatiza la actualización en producción.",
+      "JWT SSO":
+        "Autenticación corporativa unificada con tokens firmados (cookies, headers y query params) compartida entre todos los portales y el admin.",
+    },
     links: [
       { label: "Grupo Don Emilio", href: "https://grupodonemilio.com/", kind: "live" },
       { label: "Don Emilio", href: "https://grupodonemilio.com/donemilio/", kind: "live" },
@@ -579,6 +624,32 @@ export const PROJECTS: Project[] = [
       "Google OAuth2",
       "Mercado Pago",
     ],
+    stackUsage: {
+      React:
+        "Interfaz del dashboard financiero bimonetario (ARS/USD), carga ágil de movimientos, categorías personalizadas y reportes de cierre mensual.",
+      Vite:
+        "Empaquetado veloz tanto de la Web App desplegada en Netlify como del cliente de escritorio.",
+      Electron:
+        "Aplicación de escritorio con arquitectura híbrida offline-first para registrar gastos e ingresos incluso sin conexión a internet.",
+      "Tailwind CSS":
+        "Estilizado responsivo de métricas financieras, balances en pesos y dólares y paneles de análisis por periodo.",
+      Python:
+        "Lógica backend con SQLAlchemy 2.0, validación Pydantic v2 y consumo en vivo de cotizaciones del dólar vía DolarApi.",
+      FastAPI:
+        "API RESTful asíncrona stateless protegida por JWT encargada de la sincronización incremental entre dispositivos.",
+      PostgreSQL:
+        "Base de datos relacional en la nube que almacena cuentas bimonetarias, categorías, transacciones y cierres contables.",
+      Supabase:
+        "Hosting gestionado de PostgreSQL para garantizar respaldo en la nube y disponibilidad multidispositivo.",
+      SQLite:
+        "Persistencia local integrada en la versión Electron para trabajar offline y sincronizar automáticamente al recuperar conexión.",
+      Render:
+        "Infraestructura cloud donde corre la API FastAPI en producción con despliegue continuo.",
+      "Google OAuth2":
+        "Inicio de sesión rápido y seguro que unifica la cuenta del usuario entre la Web App y la app de escritorio.",
+      "Mercado Pago":
+        "Integración de Checkout Pro y Webhooks automáticos para gestionar planes y suscripciones Freemium/Premium del SaaS.",
+    },
     links: [
       { label: "Probar Web App", href: "https://auro-gastos.netlify.app/", kind: "live" },
       { label: "Ver Landing Page", href: "https://landing-auro.netlify.app/", kind: "live" },
@@ -693,6 +764,24 @@ export const PROJECTS: Project[] = [
       "Socket.io",
       "MySQL",
     ],
+    stackUsage: {
+      React:
+        "Interfaz completa de los 11 módulos del sistema: dashboard ejecutivo, POS, stock, cuentas corrientes, arqueo de caja, etiquetas y roles.",
+      Vite:
+        "Compilación rápida del cliente frontend embebido en la aplicación de escritorio.",
+      Electron:
+        "Cliente nativo de Windows optimizado para operación intensiva en mostrador, con atajos de teclado, lectores de barras e impresoras.",
+      "Tailwind CSS":
+        "Diseño ágil y legible pensado para operar el punto de venta y los reportes comerciales con velocidad.",
+      Python:
+        "Motor de reglas comerciales para facturación, trazabilidad de inventario, combos, promociones y auditoría por empleado.",
+      FastAPI:
+        "Servidor REST asíncrono sobre Uvicorn que procesa ventas, actualizaciones de stock y consultas de caja con baja latencia.",
+      "Socket.io":
+        "Eventos bidireccionales en tiempo real para sincronizar caja, alertas de stock mínimo e impresión coordinada entre puestos.",
+      MySQL:
+        "Base de datos relacional centralizada con índices optimizados para respuesta instantánea en caja y reportes de rentabilidad.",
+    },
     links: [],
     kpis: [
       { value: "11", label: "Módulos integrados", detail: "De POS e inventario hasta roles y auditoría" },
@@ -793,6 +882,22 @@ export const PROJECTS: Project[] = [
     logo: "/images/precios/precios-icono.webp",
     coverImage: "/images/precios/precios-imagen1.webp",
     stack: ["React", "Vite", "Electron", "FastAPI", "Python", "MySQL", "Bootstrap"],
+    stackUsage: {
+      React:
+        "Pantallas de escaneo de productos, generación en un clic de cartelería A4/A5, etiquetas de góndola y auditoría histórica de precios.",
+      Vite:
+        "Empaquetado ligero y rápido del cliente frontend para la app de escritorio.",
+      Electron:
+        "Aplicación nativa integrada con lectores de códigos de barra USB e impresoras en estaciones de salón y depósito.",
+      FastAPI:
+        "API de alta velocidad para consultar y actualizar en lote catálogos de miles de artículos sin bloqueos.",
+      Python:
+        "Motor de cálculo de costos, márgenes e impuestos y exportación inmediata de reportes a Excel y PDF.",
+      MySQL:
+        "Base de datos indexada para resolver lecturas de códigos de barra y variaciones históricas por fecha en milisegundos.",
+      Bootstrap:
+        "Componentes y grillas estructuradas para las tablas de auditoría, filtros y plantillas de cartelería imprimible.",
+    },
     links: [
       {
         label: "Probar Demo Interactiva",
@@ -879,6 +984,24 @@ export const PROJECTS: Project[] = [
       "MySQL",
       "Bootstrap",
     ],
+    stackUsage: {
+      React:
+        "Interfaz en modo kiosco para las terminales de autoconsulta y panel central para monitoreo de red y campañas multimedia.",
+      Vite:
+        "Compilación optimizada del cliente web ejecutado dentro de las terminales y el panel administrativo.",
+      Electron:
+        "Modo pantalla completa resistente 24/7 en cada verificador de precios, enlazado directamente a lectores láser y CCD.",
+      Python:
+        "Puente de captura de hardware (Scanner Engine) y lógica de programación remota de publicidad por sucursal o terminal.",
+      FastAPI:
+        "API de baja latencia que resuelve las consultas de precio y promociones en menos de 50 ms.",
+      "Socket.io":
+        "Heartbeat en vivo de terminales online/offline, despliegue remoto de piezas publicitarias y feed en tiempo real de escaneos.",
+      MySQL:
+        "Persistencia del catálogo de precios, promociones activas y auditoría de los productos más consultados en salón.",
+      Bootstrap:
+        "Maquetación clara del panel de estado de terminales, gestor multimedia y monitor de lecturas.",
+    },
     links: [
       {
         label: "Probar Demo Interactiva",
@@ -962,6 +1085,20 @@ export const PROJECTS: Project[] = [
     logo: "/images/lactalog/lactalog-icono.webp",
     coverImage: "/images/lactalog/lactalog-imagen1.webp",
     stack: ["React", "Vite", "Python", "FastAPI", "MySQL", "Bootstrap"],
+    stackUsage: {
+      React:
+        "SPA operativa con control panorámico en tiempo real, registro de transportes y módulo de validación de muestras de laboratorio.",
+      Vite:
+        "Desarrollo y compilación ágil del portal web para carga rápida desde planta y recepción.",
+      Python:
+        "Reglas de trazabilidad tambo-transporte-laboratorio, alertas automáticas de temperatura y bloqueo de lotes fuera de estándar.",
+      FastAPI:
+        "API REST con validación estricta en Pydantic v2 para registros críticos de litros recolectados y análisis (grasa, proteína y antibióticos).",
+      MySQL:
+        "Modelo relacional diseñado para trazabilidad completa por ruta, tambo, camión y periodo.",
+      Bootstrap:
+        "Diseño adaptativo para operar indistintamente desde oficinas de planta y dispositivos móviles en recepción.",
+    },
     links: [
       {
         label: "Probar Demo Interactiva",
@@ -1039,6 +1176,24 @@ export const PROJECTS: Project[] = [
     logo: "/images/cv/cv.webp",
     coverImage: "/images/cv/cv-imagen1.webp",
     stack: ["React", "Vite", "Python", "FastAPI", "Claude AI (Haiku)", "Socket.io", "MySQL", "Bootstrap"],
+    stackUsage: {
+      React:
+        "Portal público guiado de postulantes y dashboard de RRHH con filtrado por puesto, estado y vista previa rápida de perfiles.",
+      Vite:
+        "Build liviano y rápido del portal de postulaciones y del tablero interno de reclutamiento.",
+      Python:
+        "Recepción y procesamiento de CVs en PDF, integración por tokens con la API de IA y exportación de reportes ejecutivos.",
+      FastAPI:
+        "Backend REST que gestiona postulaciones, orquesta el análisis automático con IA y registra la trazabilidad auditable de decisiones.",
+      "Claude AI (Haiku)":
+        "Procesamiento inteligente de cada currículum en PDF para extraer datos clave, resumir y preclasificar perfiles en segundos.",
+      "Socket.io":
+        "Actualizaciones en tiempo real en el dashboard de RRHH ante nuevas postulaciones o cambios de estado.",
+      MySQL:
+        "Persistencia relacional de candidatos, búsquedas abiertas, resúmenes generados e historial de evaluaciones.",
+      Bootstrap:
+        "Componentes responsivos para el formulario público de postulación, filtros multi-criterio y panel de seguimiento.",
+    },
     links: [
       {
         label: "Probar Demo Interactiva",
