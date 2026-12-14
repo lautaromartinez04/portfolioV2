@@ -88,13 +88,16 @@ export async function getAdminSession(): Promise<{ username: string } | null> {
   return verifySessionToken(token);
 }
 
-export function buildAdminCookieOptions(maxAgeSec = Math.floor(SESSION_TTL_MS / 1000)) {
+export function buildAdminCookieOptions(
+  maxAgeSec = Math.floor(SESSION_TTL_MS / 1000),
+  secureOverride?: boolean
+) {
   const isProd = process.env.NODE_ENV === "production";
   return {
     name: ADMIN_COOKIE_NAME,
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: isProd,
+    secure: secureOverride !== undefined ? secureOverride : isProd,
     path: "/",
     maxAge: maxAgeSec,
   };

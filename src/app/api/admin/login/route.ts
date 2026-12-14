@@ -24,10 +24,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const isHttps =
+      req.headers.get("x-forwarded-proto") === "https" ||
+      req.nextUrl.protocol === "https:";
     const token = createSessionToken(username);
     const res = NextResponse.json({ ok: true, username });
     res.cookies.set({
-      ...buildAdminCookieOptions(),
+      ...buildAdminCookieOptions(undefined, isHttps),
       value: token,
     });
     return res;
